@@ -20,12 +20,8 @@ struct MainNavScreen: View {
                 DashboardEmpty()
             } else if screen == .dashboard && !vm.jobs.isEmpty{
                 DashboardFirstRun()
-            } else if screen == .profile{
-                Spacer()
-                Text("Not Yet Implemented")
-                    .font(.title)
-                    .fontWeight(.bold)
-                Spacer()
+            } else if screen == .profile {
+                Profile()
             }
             // MARK: - nav bar
             Divider()
