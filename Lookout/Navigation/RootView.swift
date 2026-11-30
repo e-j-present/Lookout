@@ -49,6 +49,9 @@ struct RootView: View {
                 sourceText: sourceText,
                 selectedStage: selectedStage
             )
+            
+        case let .applicationDetail(id):
+            ApplicationDetailPage(id: id)
         }
     }
 }

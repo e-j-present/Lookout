@@ -28,4 +28,7 @@ enum Screen: Hashable {
         sourceText: String,
         selectedStage: JobStatus
     )
+    
+    // application detail
+    case applicationDetail(id: UUID)
 }

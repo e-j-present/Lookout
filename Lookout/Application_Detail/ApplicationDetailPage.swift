@@ -29,9 +29,35 @@ struct DetailSection<Content: View>: View{
 }
 
 struct ApplicationDetailPage: View {
+    
+    let id: UUID
+    
+    @Bindable var vm = ViewModel.shared
+
+    init(id: UUID) {
+        self.id = id
+    }
+
     var body: some View {
+        // Look the job up live so edits made through the binding are written back to vm.jobs
+        if let index = vm.jobs.firstIndex(where: { $0.id == id }) {
+            content(job: $vm.jobs[index])
+        } else {
+            Text("Application not found")
+        }
+    }
+
+    /// `jobBinding` points at the job inside `vm.jobs`. To edit a property, write e.g. `jobBinding.wrappedValue.status = .applied`
+    /// or pass `jobBinding.status` to a control that takes a Binding.
+    @ViewBuilder
+    private func content(job jobBinding: Binding<Job>) -> some View {
+        let job = jobBinding.wrappedValue
         ScrollView {
+            
+            
             VStack{
+                
+                // MARK: - Back Arrow and Favorite Star
                 HStack{
                     Label {
                         Text("Dashboard")
@@ -45,10 +71,17 @@ struct ApplicationDetailPage: View {
                     Image(systemName: "star.fill")
                 }
                 
+                // MARK: - Title
                 DetailSection {
-                    DetailsTitleCard()
+                    
+                    DetailsTitleCard(
+                        jobRole: job.role,
+                        company: job.company,
+                        source: job.source,
+                        status: job.status)
                 }
                 
+                // MARK: - Stage
                 DetailSection {
                     VStack {
                         HStack{
@@ -79,6 +112,7 @@ struct ApplicationDetailPage: View {
                     }
                 }
                 
+                // MARK: - Reminders
                 DetailSection {
                     ReminderDetails(reminders: [
                         .init(title: "Prepare for interview", subtitle: "Wed, Oct 15 • 6:00 PM • 1 day before"),
@@ -86,18 +120,22 @@ struct ApplicationDetailPage: View {
                     ])
                 }
                 
+                // MARK: - Details
                 DetailSection {
                     DetailsCard(title: "Details", details: [.init(title: "title", value: "value"), .init(title: "title", value: "value")])
                 }
                 
+                // MARK: - Job Description
                 DetailSection {
                     JobDescriptionCard(description: "Job Description")
                 }
                 
+                // MARK: - Materials
                 DetailSection {
                     MaterialsCard()
                 }
                 
+                // MARK: - Notes
                 DetailSection {
                     NotesCard(notes: [
                         .init(tag: "Interview 1", date: "Oct 8", notes: "Product sense case: improve Maps for commuters. Went well —— brush up on metrics and priortization before round 2"),
@@ -113,9 +151,10 @@ struct ApplicationDetailPage: View {
             .padding()
             .border(.black)
         }
+        
     }
 }
 
-#Preview {
-    ApplicationDetailPage()
-}
+//#Preview {
+//    ApplicationDetailPage()
+//}

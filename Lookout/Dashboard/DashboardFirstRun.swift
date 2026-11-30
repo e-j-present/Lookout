@@ -169,14 +169,18 @@ struct DashboardFirstRun: View {
                         ForEach($vm.jobs){$job in
                             if vm.getItemFromFilter(job: job) && vm.matchesSearch(job: job){
                                 
-                                SavedApplicationCard(role: job.role, company: job.company, source: job.source.label, reminder: "Added just now", tagText: job.status.label, isFavorite: $job.isFavorite){
-                                    _, cardAction in
+                                SavedApplicationCard(role: job.role, company: job.company, source: job.source.label, reminder: "Added just now", tagText: job.status.label, isFavorite: $job.isFavorite, id: job.id){
+                                    id, cardAction in
                                     
                                     switch cardAction{
+                                        
+                                    
+                                    // select job
                                     case .cardTapped:
-                                        // do nothing for now
-                                        break
-                                        // add or remove job from favorites list
+                                        vm.push(.applicationDetail(id: id))
+                                        
+                                        
+                                    // add or remove job from favorites list
                                     case .favoriteToggled(let isFavorite):
                                         if isFavorite{
                                             vm.favoriteJobs.append(job)

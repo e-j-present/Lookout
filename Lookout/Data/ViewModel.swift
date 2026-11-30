@@ -119,6 +119,8 @@ struct Job: Identifiable{
     var isFavorite: Bool = false
     var reminder: Reminder? = nil
     let id = UUID()
+    
+    var notes: [NoteItem] = []
 }
 
 // MARK: - Reminder Struct

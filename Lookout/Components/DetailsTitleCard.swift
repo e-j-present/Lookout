@@ -8,11 +8,17 @@
 import SwiftUI
 
 struct DetailsTitleCard: View {
+    
+    let jobRole: String
+    let company: String
+    let source: JobSource
+    let status: JobStatus
+    
     var body: some View {
         VStack(spacing: 15){
             
             HStack{
-                Text("C")
+                Text(jobRole.first?.uppercased() ?? "?")
                     .frame(width: 70, height: 70)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
@@ -23,10 +29,10 @@ struct DetailsTitleCard: View {
                     .fontWeight(.semibold)
                 
                 VStack(alignment: .leading){
-                    Text("Assoicate Product Manager")
+                    Text(jobRole)
                         .font(.title2)
                         .fontWeight(.bold)
-                    Text("Google • LinkedIn")
+                    Text("\(company) • \(source.label)")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fontWeight(.medium)
@@ -36,7 +42,7 @@ struct DetailsTitleCard: View {
             
             HStack{
                 Chip(
-                    text: "Interview 2",
+                    text: status.label,
                     chipType: .gray,
                     horizontalPadding: 12,
                     verticalPadding: 8)
@@ -57,5 +63,5 @@ struct DetailsTitleCard: View {
 }
 
 #Preview {
-    DetailsTitleCard()
+    DetailsTitleCard(jobRole: "Assoicate Product Manager", company: "Google", source: .linkedin, status: .applied)
 }
