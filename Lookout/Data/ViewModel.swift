@@ -12,6 +12,29 @@ struct User{
     let password: String
 }
 
+// MARK: - Note Type
+enum NoteType: String, CaseIterable, Hashable{
+    case recruiter
+    case referral
+    case interviewRound
+    case general
+    
+    var label: String{
+        switch self{
+        case .recruiter:
+            return "Recruiter"
+        case .referral:
+            return "Referral"
+        case .interviewRound:
+            return "Interview Round"
+        case .general:
+            return "General"
+        @unknown default:
+            return "Unknown Note Type"
+        }
+    }
+}
+
 // MARK: - Job Related Enums
 enum JobStatus: String, CaseIterable, Hashable{
     case saved
@@ -121,6 +144,11 @@ struct Job: Identifiable{
     let id = UUID()
     
     var notes: [NoteItem] = []
+
+    /// Which interview round the user is currently on (1-based). Only meaningful when `status == .interviewing`.
+    var interviewRound: Int = 1
+    /// How many interview rounds this job has. No upper limit; grows as the user adds rounds.
+    var totalInterviewRounds: Int = 1
 }
 
 // MARK: - Reminder Struct
@@ -451,6 +479,80 @@ final class ViewModel {
         jobs.append(job)
         
     }
+    // MARK: - Stage Timeline
+    // The timeline is: Saved, Applied, Online Assessment, Interview (1...N), Offer.
+    // JobStatus stays the source of truth; the interview rounds are tracked on the Job.
+
+    /// Number of interview steps shown for the job (always at least 1, and never fewer than the current round).
+    func interviewStepCount(for job: Job) -> Int {
+        max(job.totalInterviewRounds, job.interviewRound, 1)
+    }
+
+    /// Steps displayed in the stage timeline. With one interview there is no number ("Interview"),
+    /// with two or more each round is numbered ("Interview 1", "Int. 1", ...).
+    func timelineSteps(for job: Job) -> [TimelineStep] {
+        let rounds = interviewStepCount(for: job)
+
+        var steps: [TimelineStep] = [
+            TimelineStep(title: "Saved"),
+            TimelineStep(title: "Applied"),
+            TimelineStep(title: "Online Assessment", alias: "OA")
+        ]
+
+        if rounds == 1 {
+            steps.append(TimelineStep(title: "Interview", alias: "Int."))
+        } else {
+            for round in 1...rounds {
+                steps.append(TimelineStep(title: "Interview \(round)", alias: "Int. \(round)"))
+            }
+        }
+
+        steps.append(TimelineStep(title: "Offer"))
+        return steps
+    }
+
+    /// Index into `timelineSteps(for:)` of the job's current stage.
+    func currentStepIndex(for job: Job) -> Int {
+        let rounds = interviewStepCount(for: job)
+        switch job.status {
+        case .saved: return 0
+        case .applied: return 1
+        case .onlineAssesment: return 2
+        case .interviewing: return 2 + min(max(job.interviewRound, 1), rounds)
+        case .offer: return 3 + rounds
+        }
+    }
+
+    /// Moves the job to the timeline step at `stepIndex` (an index into `timelineSteps(for:)`).
+    func setStage(jobID: UUID, stepIndex: Int) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        let rounds = interviewStepCount(for: jobs[i])
+
+        switch stepIndex {
+        case ...0:
+            jobs[i].status = .saved
+        case 1:
+            jobs[i].status = .applied
+        case 2:
+            jobs[i].status = .onlineAssesment
+        case 3...(2 + rounds):
+            jobs[i].status = .interviewing
+            jobs[i].interviewRound = stepIndex - 2
+            jobs[i].totalInterviewRounds = rounds
+        default:
+            jobs[i].status = .offer
+        }
+    }
+
+    /// Adds another interview round and moves the job to it.
+    func addInterviewRound(jobID: UUID) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        let newTotal = interviewStepCount(for: jobs[i]) + 1
+        jobs[i].totalInterviewRounds = newTotal
+        jobs[i].interviewRound = newTotal
+        jobs[i].status = .interviewing
+    }
+
     // dummy method used for demostration that populates the jobs list with random data just to fill it
     func populateJobList() {
         let roles = ["iOS Developer", "Software Engineer", "Frontend Engineer",

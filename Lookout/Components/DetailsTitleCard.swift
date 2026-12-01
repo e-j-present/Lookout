@@ -14,6 +14,8 @@ struct DetailsTitleCard: View {
     let source: JobSource
     let status: JobStatus
     
+    @Binding var isFavorite: Bool
+    
     var body: some View {
         VStack(spacing: 15){
             
@@ -29,9 +31,19 @@ struct DetailsTitleCard: View {
                     .fontWeight(.semibold)
                 
                 VStack(alignment: .leading){
-                    Text(jobRole)
-                        .font(.title2)
-                        .fontWeight(.bold)
+                    HStack {
+                        Text(jobRole)
+                            .font(.title2)
+                            .fontWeight(.bold)
+                        
+                        Button{
+                            isFavorite.toggle()
+                        } label: {
+                            Image(systemName: isFavorite ? "star.fill" : "star")
+                                .font(.title3)
+                        }
+                        .tint(.primary)
+                    }
                     Text("\(company) • \(source.label)")
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -47,8 +59,10 @@ struct DetailsTitleCard: View {
                     horizontalPadding: 12,
                     verticalPadding: 8)
                 .fontWeight(.bold)
+                .lineLimit(1)
                 Text("Updated 2 days ago")
                     .foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.9)
                 Spacer()
             }
             
@@ -63,5 +77,5 @@ struct DetailsTitleCard: View {
 }
 
 #Preview {
-    DetailsTitleCard(jobRole: "Assoicate Product Manager", company: "Google", source: .linkedin, status: .applied)
+    DetailsTitleCard(jobRole: "Assoicate Product Manager", company: "Google", source: .linkedin, status: .onlineAssesment, isFavorite: .constant(false))
 }
