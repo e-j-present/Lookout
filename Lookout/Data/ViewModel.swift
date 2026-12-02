@@ -42,9 +42,18 @@ enum JobStatus: String, CaseIterable, Hashable{
     case onlineAssesment
     case interviewing
     case offer
-    
+    /// Rejected, withdrew, or not interested. Hidden from the main list unless the Closed filter is on.
+    case closed
+
+    /// Statuses a user can pick when creating an application (everything except `.closed`).
+    static var selectableCases: [JobStatus] {
+        allCases.filter { $0 != .closed }
+    }
+
     var label: String{
         switch self{
+        case .closed:
+            return "Closed"
         case .saved:
             return "Saved"
         case .applied:
@@ -147,8 +156,35 @@ struct Job: Identifiable{
 
     /// Which interview round the user is currently on (1-based). Only meaningful when `status == .interviewing`.
     var interviewRound: Int = 1
+    /// The stage the job was in when it was closed, so the timeline can still show how far it got.
+    var stageBeforeClosed: JobStatus? = nil
     /// How many interview rounds this job has. No upper limit; grows as the user adds rounds.
     var totalInterviewRounds: Int = 1
+
+    /// Optional date for each stage. Saved/applied/offer/closed hold when the stage happened;
+    /// online assessment and interviews hold when they will occur (date and time).
+    var stageDates: [StageKey: Date] = [:]
+
+    /// When the application was added to the app. Used as the saved date and as the fallback for skipped stages.
+    let createdAt = Date()
+}
+
+/// Identifies one stage of a job. Interviews are keyed by round (1-based).
+enum StageKey: Hashable {
+    case saved
+    case applied
+    case onlineAssessment
+    case interview(Int)
+    case offer
+    case closed
+
+    /// true for stages that are scheduled ahead of time (and so include a time and may be in the future)
+    var isScheduled: Bool {
+        switch self {
+        case .onlineAssessment, .interview: return true
+        default: return false
+        }
+    }
 }
 
 // MARK: - Reminder Struct
@@ -424,6 +460,11 @@ final class ViewModel {
     // true means the job is in the filtered set and should be displayed,
     // false means the job should not be displayed
     func getItemFromFilter(job: Job) -> Bool{
+        // closed jobs only show up when the Closed filter is selected
+        if job.status == .closed && !filters.contains(.status(.closed)) {
+            return false
+        }
+
         if showFavorites{
             if filters.isEmpty && job.isFavorite{
                 return true
@@ -491,7 +532,18 @@ final class ViewModel {
     /// Steps displayed in the stage timeline. With one interview there is no number ("Interview"),
     /// with two or more each round is numbered ("Interview 1", "Int. 1", ...).
     func timelineSteps(for job: Job) -> [TimelineStep] {
-        let rounds = interviewStepCount(for: job)
+        var steps = timelineSteps(rounds: interviewStepCount(for: job))
+
+        // a closed job gets a "Closed" step right after the stage it reached before closing
+        if job.status == .closed {
+            steps.insert(TimelineStep(title: "Closed"), at: currentStepIndex(for: job))
+        }
+        return steps
+    }
+
+    /// Same as `timelineSteps(for:)` but for an explicit number of interview rounds (used by the update stage draft).
+    func timelineSteps(rounds: Int) -> [TimelineStep] {
+        let rounds = max(rounds, 1)
 
         var steps: [TimelineStep] = [
             TimelineStep(title: "Saved"),
@@ -511,6 +563,44 @@ final class ViewModel {
         return steps
     }
 
+    /// The soonest scheduled event (online assessment or interview) that hasn't passed yet, or nil if there isn't one.
+    /// Closed jobs have no next event.
+    func nextEvent(for job: Job) -> (title: String, date: Date)? {
+        guard job.status != .closed else { return nil }
+        let rounds = interviewStepCount(for: job)
+        let now = Date()
+
+        // only events at or after the job's current stage count (earlier ones are behind the job)
+        let current = currentStepIndex(for: job)
+        func stepIndex(of key: StageKey) -> Int {
+            switch key {
+            case .onlineAssessment: return 2
+            case .interview(let round): return 2 + round
+            default: return -1
+            }
+        }
+        
+        let upcoming = job.stageDates
+            .filter { key, date in
+                key.isScheduled
+                && date >= now
+                && stepIndex(of: key) >= current
+                && stepIndex(of: key) <= 2 + rounds
+            }
+            .min { $0.value < $1.value }
+
+        guard let (key, date) = upcoming else { return nil }
+
+        switch key {
+        case .onlineAssessment:
+            return ("Online assessment", date)
+        case .interview(let round):
+            return (rounds == 1 ? "Interview" : "Interview \(round)", date)
+        default:
+            return nil
+        }
+    }
+
     /// Index into `timelineSteps(for:)` of the job's current stage.
     func currentStepIndex(for job: Job) -> Int {
         let rounds = interviewStepCount(for: job)
@@ -520,13 +610,36 @@ final class ViewModel {
         case .onlineAssesment: return 2
         case .interviewing: return 2 + min(max(job.interviewRound, 1), rounds)
         case .offer: return 3 + rounds
+        case .closed:
+            // the "Closed" step sits right after the stage the job reached before closing
+            var previous = job
+            previous.status = (job.stageBeforeClosed == .closed ? nil : job.stageBeforeClosed) ?? .applied
+            return currentStepIndex(for: previous) + 1
         }
     }
 
-    /// Moves the job to the timeline step at `stepIndex` (an index into `timelineSteps(for:)`).
-    func setStage(jobID: UUID, stepIndex: Int) {
+    /// Moves the job to the timeline step at `stepIndex` (an index into `timelineSteps`).
+    /// An index one past the last step (Offer) closes the job.
+    /// Pass `rounds` to also set how many interview rounds the job has (defaults to the job's current count).
+    /// Pass `dates` to replace the job's stage dates (dates for interview rounds that no longer exist are dropped).
+    func setStage(jobID: UUID, stepIndex: Int, rounds: Int? = nil, dates: [StageKey: Date]? = nil) {
         guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
-        let rounds = interviewStepCount(for: jobs[i])
+        let rounds = max(rounds ?? interviewStepCount(for: jobs[i]), 1)
+
+        if let dates {
+            jobs[i].stageDates = dates.filter { key, _ in
+                if case .interview(let round) = key { return round <= rounds }
+                return true
+            }
+        }
+
+        // remember where the job was before closing it
+        if stepIndex > 3 + rounds, jobs[i].status != .closed {
+            jobs[i].stageBeforeClosed = jobs[i].status
+        }
+
+        jobs[i].totalInterviewRounds = rounds
+        jobs[i].interviewRound = min(max(jobs[i].interviewRound, 1), rounds)
 
         switch stepIndex {
         case ...0:
@@ -538,9 +651,10 @@ final class ViewModel {
         case 3...(2 + rounds):
             jobs[i].status = .interviewing
             jobs[i].interviewRound = stepIndex - 2
-            jobs[i].totalInterviewRounds = rounds
-        default:
+        case 3 + rounds:
             jobs[i].status = .offer
+        default:
+            jobs[i].status = .closed
         }
     }
 
@@ -563,18 +677,25 @@ final class ViewModel {
                          "Spotify", "Stripe", "Airbnb", "Uber", "Lyft", "Microsoft"]
 
         let sources: [JobSource] = [.handshake, .indeed, .linkedin, .other("ZipRecruiter")]
-        let statuses = JobStatus.allCases
+        let statuses = JobStatus.selectableCases
 
         var dummyJobs: [Job] = []
 
         // Generate 20 random jobs
         for _ in 1...20 {
-            let job = Job(
+            var job = Job(
                 role: roles.randomElement()!,
                 company: companies.randomElement()!,
                 source: sources.randomElement()!,
                 status: statuses.randomElement()!
             )
+            // give scheduled stages a future date so the "Next:" banner has something to show
+            let futureDate = Calendar.current.date(byAdding: .day, value: Int.random(in: 1...14), to: Date())
+            if job.status == .onlineAssesment {
+                job.stageDates[.onlineAssessment] = futureDate
+            } else if job.status == .interviewing {
+                job.stageDates[.interview(1)] = futureDate
+            }
             dummyJobs.append(job)
         }
 

@@ -312,7 +312,7 @@ struct ApplicationCardTitle: View {
         
         ScrollView(.horizontal) {
             HStack{
-                Chip(text: "All   \(vm.jobs.count)", chipType: .black)
+                Chip(text: "All   \(vm.jobs.filter { $0.status != .closed }.count)", chipType: .black)
                 Chip(text: "Saved   \(savedCount)", chipType: .white){
                     vm.filters.insert(.status(.saved))
                 }

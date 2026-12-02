@@ -81,7 +81,7 @@ struct AddScreen: View {
                 Text("Stage")
                 
                 FlowLayout{
-                    ForEach(JobStatus.allCases, id: \.self){ status in
+                    ForEach(JobStatus.selectableCases, id: \.self){ status in
                         Chip(text: status.label, chipType: selectedStage == status ? .black : .white){
                             withAnimation {
                                 selectedStage = status
