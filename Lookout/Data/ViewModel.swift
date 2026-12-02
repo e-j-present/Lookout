@@ -153,6 +153,7 @@ struct Job: Identifiable{
     let id = UUID()
     
     var notes: [NoteItem] = []
+    var materials: [Material] = []
 
     /// Which interview round the user is currently on (1-based). Only meaningful when `status == .interviewing`.
     var interviewRound: Int = 1
