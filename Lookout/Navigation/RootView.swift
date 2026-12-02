@@ -52,8 +52,8 @@ struct RootView: View {
             
         case let .applicationDetail(id):
             ApplicationDetailPage(id: id)
-        case .editApplication:
-            EditApplication()
+        case let .editApplication(id):
+            EditApplication(id: id)
         }
     }
 }

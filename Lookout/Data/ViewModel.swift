@@ -161,6 +161,15 @@ struct Job: Identifiable{
     var stageBeforeClosed: JobStatus? = nil
     /// How many interview rounds this job has. No upper limit; grows as the user adds rounds.
     var totalInterviewRounds: Int = 1
+    
+    /// Link to the job posting.
+    var link: String = ""
+    
+    /// job description
+    var description: String = ""
+
+    /// Optional application deadline.
+    var deadline: Date? = nil
 
     /// Optional date for each stage. Saved/applied/offer/closed hold when the stage happened;
     /// online assessment and interviews hold when they will occur (date and time).
@@ -168,6 +177,24 @@ struct Job: Identifiable{
 
     /// When the application was added to the app. Used as the saved date and as the fallback for skipped stages.
     let createdAt = Date()
+    
+    /// true once the job has moved past "Saved" (a job closed straight from Saved never counts as applied)
+    var hasReachedApplied: Bool {
+        status != .saved && !(status == .closed && stageBeforeClosed == .saved)
+    }
+    
+    /// When the application was sent. If the job is already past "Saved" but has no date yet
+    /// (for example it was added after applying), it falls back to when the job was created.
+    /// nil while the job is still only saved.
+    var appliedDate: Date? {
+        get {
+            return stageDates[.applied] ?? (hasReachedApplied ? createdAt : nil)
+        }
+        
+        set{
+            stageDates[.applied] = newValue
+        }
+    }
 }
 
 /// Identifies one stage of a job. Interviews are keyed by round (1-based).

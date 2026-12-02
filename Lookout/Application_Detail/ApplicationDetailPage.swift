@@ -53,7 +53,7 @@ struct ApplicationDetailPage: View {
             content(job: $vm.jobs[index])
         } else {
 //            Text("Application not found")
-            let job = Job(role: "My Role", company: "Google", source: .handshake, status: .interviewing)
+            let job = Job(role: "My Role", company: "Google", source: .handshake, status: .interviewing, stageDates: [.applied: Date()])
             content(job: Binding(
                 get: {
                     return job
@@ -73,20 +73,6 @@ struct ApplicationDetailPage: View {
             
             
             VStack{
-                
-                // MARK: - Back Arrow and Favorite Star
-//                HStack{
-//                    Label {
-//                        Text("Dashboard")
-//                    } icon: {
-//                        Image(systemName: "chevron.left")
-//                    }
-//                    
-//                    
-//                    Spacer()
-//                    
-//                    Image(systemName: "star.fill")
-//                }
                 
                 // MARK: - Title
                 DetailSection {
@@ -152,12 +138,19 @@ struct ApplicationDetailPage: View {
                 
                 // MARK: - Details
                 DetailSection {
-                    DetailsCard(title: "Details", details: [.init(title: "title", value: "value"), .init(title: "title", value: "value")])
+                    DetailsCard(
+                        title: "Details",
+                        details: [
+                            .init(title: "Source", value: job.source.label),
+                            .init(title: "Date applied", value: job.appliedDate?.formatted(.dateTime.month(.abbreviated).day(.twoDigits).year()) ?? "Not applied yet"),
+                            .init(title: "Application deadline", value: job.deadline?.formatted(.dateTime.month(.abbreviated).day(.twoDigits).year()) ?? "Click edit to set"),
+                            .init(title: "Added", value: job.createdAt.formatted(.dateTime.month(.abbreviated).day(.twoDigits).year())),
+                        ])
                 }
                 
                 // MARK: - Job Description
                 DetailSection {
-                    JobDescriptionCard(description: "Job Description")
+                    JobDescriptionCard(description: job.description)
                 }
                 
                 // MARK: - Materials
@@ -196,7 +189,7 @@ struct ApplicationDetailPage: View {
                 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button{
-                        vm.push(.editApplication)
+                        vm.push(.editApplication(id: id))
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "pencil")
