@@ -7,6 +7,7 @@ import SwiftUI
 
 struct Profile: View {
     @Bindable private var vm = ViewModel.shared
+    private var accentTheme = AccentTheme.shared
 
     @State private var notificationsEnabled = true
     @State private var showingSearchPreferences = false
@@ -65,7 +66,6 @@ struct Profile: View {
                 SettingsSection(title: "Reminders") {
                     SettingsCard {
                         Toggle("Notifications", isOn: $notificationsEnabled)
-                            .tint(.black)
                             .font(.body)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
@@ -75,6 +75,14 @@ struct Profile: View {
                             value: defaultReminder.rawValue
                         ) {
                             activeSheet = .defaultReminder
+                        }
+                    }
+                }
+
+                SettingsSection(title: "Personalization") {
+                    SettingsCard {
+                        AccentColorRow(color: accentTheme.accentColor) {
+                            activeSheet = .accentColor
                         }
                     }
                 }
@@ -113,6 +121,7 @@ struct Profile: View {
         }
         .scrollIndicators(.hidden)
         .background(Color(.systemBackground))
+        .tint(accentTheme.accentColor)
         .sheet(item: $activeSheet) { sheet in
             sheetContent(for: sheet)
         }
@@ -219,6 +228,8 @@ struct Profile: View {
                 selection: $searchStage,
                 onDone: dismissSheet
             )
+        case .accentColor:
+            AccentColorSheet(onDone: dismissSheet)
         case .defaultReminder:
             ChoiceSettingSheet(
                 title: "Default reminder",
@@ -331,6 +342,7 @@ struct Profile: View {
 
 private enum ProfileSheet: String, Identifiable {
     case profile
+    case accentColor
     case targetRoles
     case graduation
     case offerGoal
@@ -429,6 +441,39 @@ private struct SettingsRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct AccentColorRow: View {
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text("Accent color")
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                Circle()
+                    .fill(color)
+                    .frame(width: 24, height: 24)
+                    .overlay {
+                        Circle()
+                            .stroke(Color(.systemGray4), lineWidth: 1)
+                    }
+                    .accessibilityHidden(true)
+
+                SettingsChevron()
+            }
+            .font(.body)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue("Selected color")
     }
 }
 
@@ -631,6 +676,80 @@ private struct FilesSheet: View {
     }
 }
 
+private struct AccentColorSheet: View {
+    private var accentTheme = AccentTheme.shared
+    let onDone: () -> Void
+
+    private let presets = [
+        AccentPreset(name: "Black", hex: "#000000"),
+        AccentPreset(name: "Blue", hex: "#0057D9"),
+        AccentPreset(name: "Purple", hex: "#6D3ACF"),
+        AccentPreset(name: "Pink", hex: "#C2185B"),
+        AccentPreset(name: "Orange", hex: "#B54708"),
+        AccentPreset(name: "Green", hex: "#16803A")
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            SheetHeader(
+                title: "Accent color",
+                buttonTitle: "Done",
+                action: onDone
+            )
+
+            Text("Choose the color used for buttons, selected options, and other accents.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 16) {
+                ForEach(presets) { preset in
+                    Button {
+                        accentTheme.setAccentHex(preset.hex)
+                    } label: {
+                        Circle()
+                            .fill(Color(hex: preset.hex))
+                            .frame(width: 40, height: 40)
+                            .overlay {
+                                if accentTheme.accentHex == preset.hex {
+                                    Image(systemName: "checkmark")
+                                        .fontWeight(.bold)
+                                        .foregroundStyle(.white)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(preset.name)
+                    .accessibilityAddTraits(
+                        accentTheme.accentHex == preset.hex ? .isSelected : []
+                    )
+                }
+            }
+
+            ColorPicker(
+                "Custom color",
+                selection: Binding(
+                    get: { accentTheme.accentColor },
+                    set: { accentTheme.setAccentColor($0) }
+                ),
+                supportsOpacity: false
+            )
+            .font(.body)
+
+            Spacer()
+        }
+        .padding(24)
+        .presentationDetents([.height(330)])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+private struct AccentPreset: Identifiable {
+    let name: String
+    let hex: String
+
+    var id: String { hex }
+}
+
 private struct ChangePasswordSheet: View {
     @State private var newPassword = ""
     @State private var confirmation = ""
@@ -660,7 +779,6 @@ private struct ChangePasswordSheet: View {
                 onSave(newPassword)
             }
             .buttonStyle(.borderedProminent)
-            .tint(.black)
             .disabled(newPassword.count < 8 || newPassword != confirmation)
 
             Spacer()

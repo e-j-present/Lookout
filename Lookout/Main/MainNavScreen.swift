@@ -41,7 +41,7 @@ struct MainNavScreen: View {
                         Text("Dashboard")
                             .font(.footnote)
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AccentTheme.shared.accentColor)
                 }
                 Spacer()
                 
@@ -56,7 +56,7 @@ struct MainNavScreen: View {
                             .padding()
                             .background {
                                 Circle()
-                                    .fill(.black)
+                                    .fill(AccentTheme.shared.accentColor)
                                     
                             }
                             .shadow(radius: 5)
@@ -88,7 +88,7 @@ struct MainNavScreen: View {
                         Text("Profile")
                             .font(.footnote)
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AccentTheme.shared.accentColor)
                 }
                 
                 Spacer()
@@ -123,7 +123,7 @@ struct SheetView: View{
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                 }
             }
             .padding(.vertical)

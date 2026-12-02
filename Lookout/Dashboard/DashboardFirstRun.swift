@@ -99,7 +99,7 @@ struct DashboardFirstRun: View {
                             .frame(maxHeight: .infinity)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(vm.hasFilters ? Color.black : Color.white)
+                                    .fill(vm.hasFilters ? AccentTheme.shared.accentColor : Color.white)
                                     .stroke(vm.hasFilters ? Color.clear : Color(.tertiaryLabel), lineWidth: 1)
                             )
                     }
@@ -230,7 +230,7 @@ struct DashboardFirstRun: View {
                                     } label: {
                                         Text("Clear All")
                                             .font(.headline)
-                                            .foregroundStyle(.black)
+                                            .foregroundStyle(AccentTheme.shared.accentColor)
                                     }
                                     Spacer()
                                 }

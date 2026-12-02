@@ -22,13 +22,15 @@ struct PageBar: View {
                 } label: {
                     Image(systemName: "lessthan")
                         .aspectRatio(contentMode: .fit)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                 }
             }
             ForEach(1...totalPages, id: \.self) { index in
                 Capsule()
                     .foregroundStyle(
-                        index <= currentPage ? .black : .secondary
+                        index <= currentPage
+                            ? AnyShapeStyle(AccentTheme.shared.accentColor)
+                            : AnyShapeStyle(.secondary)
                     )
                     .frame(height: 5)
             }

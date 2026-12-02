@@ -37,7 +37,7 @@ struct AddScreen: View {
                     vm.pop()
                 } label: {
                     Text("Cancel")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                         .font(.title2)
                 }
                 Spacer()
@@ -99,7 +99,7 @@ struct AddScreen: View {
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                 Toggle("", isOn: $isOn)
-                    .tint(.black)
+                    .tint(AccentTheme.shared.accentColor)
             }
             
             Spacer()

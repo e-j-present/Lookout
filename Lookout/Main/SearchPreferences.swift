@@ -175,7 +175,7 @@ struct SearchPreferences: View {
                 .foregroundStyle(isSelected ? .white : .primary)
                 .background(
                     Capsule()
-                        .fill(isSelected ? Color.black : Color(.systemBackground))
+                        .fill(isSelected ? AccentTheme.shared.accentColor : Color(.systemBackground))
                 )
                 .overlay {
                     Capsule()
@@ -244,7 +244,7 @@ struct SearchPreferences: View {
                             .foregroundStyle(isSelected ? .white : .primary)
                             .background(
                                 Capsule()
-                                    .fill(isSelected ? Color.black : Color(.systemBackground))
+                                    .fill(isSelected ? AccentTheme.shared.accentColor : Color(.systemBackground))
                             )
                             .overlay {
                                 Capsule()
@@ -275,7 +275,7 @@ struct SearchPreferences: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
+                .background(AccentTheme.shared.accentColor, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .disabled(selectedRoles.isEmpty)
