@@ -5,20 +5,34 @@
 import SwiftUI
 struct MaterialsCard: View {
     
-    let vm = ViewModel.shared
+    /// the materials attached to the job
+    let materials: [Material]
+    
+    var onAttatch: (() -> Void)?
     
     var body: some View {
         VStack{
             HStack{
                 Text("Materials")
+                    .font(.title3)
+                    .fontWeight(.semibold)
                 Spacer()
-                Image(systemName: "plus")
-                Text("Attach")
+                
+                Button{
+                    onAttatch?()
+                } label: {
+                    Image(systemName: "plus")
+                    Text("Attach")
+                }
+                .font(.headline)
+                .tint(.primary)
+                
+                
             }
             .font(.title3)
             .fontWeight(.medium)
             
-            ForEach(vm.uploadedMaterials, id: \.id){mat in
+            ForEach(materials, id: \.id){mat in
                 HStack(){
                     // icon
                     RoundedRectangle(cornerRadius: 12)
@@ -43,15 +57,10 @@ struct MaterialsCard: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding()
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(.gray, lineWidth: 1)
-        )
     }
 }
 
 #Preview {
-    MaterialsCard()
+    MaterialsCard(materials: ViewModel.shared.uploadedMaterials)
         .padding()
 }

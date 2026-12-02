@@ -10,6 +10,8 @@ enum CButtonType{
     case black
     /// white background , black text, black border
     case white
+    /// gray background, red text
+    case destructive
 }
 /// Main button style used throughout the app
 struct CButton: View {
@@ -31,6 +33,8 @@ struct CButton: View {
             return AccentTheme.shared.accentColor
         case .white:
             return .white
+        case .destructive:
+            return Color(.quaternaryLabel).opacity(0.6)
         }
     }
     private var foregroundColor: Color {
@@ -39,6 +43,8 @@ struct CButton: View {
             return .white
         case .white:
             return .black
+        case .destructive:
+            return .red
         }
     }
     

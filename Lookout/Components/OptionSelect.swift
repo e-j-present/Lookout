@@ -77,5 +77,5 @@ struct OptionSelect: View {
 }
 
 #Preview {
-    
+    OptionSelect(title: "Title", subTitle: "Subtitle", isSelected: .constant(true))
 }

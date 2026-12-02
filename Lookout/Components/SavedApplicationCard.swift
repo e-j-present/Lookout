@@ -21,7 +21,8 @@ struct SavedApplicationCard: View {
     var tagText: String
     var tagStyle: ChipType = .gray
     @Binding var isFavorite: Bool
-    let id: UUID = UUID()
+    /// The id of the `Job` this card represents. Passed back through `getID` so callers can find the job.
+    let id: UUID
     /// Optional: called on all clicks if defined. Click here to see how to use it
     /// The idea behind this is you will need to access the id differently when clicking it based on favorites or not
     /// ```swift
@@ -186,11 +187,11 @@ private struct CompanyLogo: View {
     @Previewable @State var isFavorite2 = true
     
     VStack {
-        SavedApplicationCard(role: "Data Analyst, New Grad", company: "Capital One", source: "Handshake", reminder: "Thu, 2:00 PM", tagText: "Online Assessment", isFavorite: $isFavorite1)
+        SavedApplicationCard(role: "Data Analyst, New Grad", company: "Capital One", source: "Handshake", reminder: "Thu, 2:00 PM", tagText: "Online Assessment", isFavorite: $isFavorite1, id: UUID())
         
-        SavedApplicationCard(role: "Data Analyst, New Grad", company: "Amazon", source: "Handshake", reminder: "Tue, Oct 21", tagText: "Long Tag Text. ABC DEF GHI JK", isFavorite: $isFavorite2)
+        SavedApplicationCard(role: "Data Analyst, New Grad", company: "Amazon", source: "Handshake", reminder: "Tue, Oct 21", tagText: "Long Tag Text. ABC DEF GHI JK", isFavorite: $isFavorite2, id: UUID())
         
-        SavedApplicationCard(role: "Longer Title to Test the title truncation", company: "Google", source: "Handshake", reminder: "Due tomorrow", tagText: "Long Tag Text. ABC DEF GHI JK", tagStyle: .gray_red, isFavorite: $isFavorite2) { id, cardAction in
+        SavedApplicationCard(role: "Longer Title to Test the title truncation", company: "Google", source: "Handshake", reminder: "Due tomorrow", tagText: "Long Tag Text. ABC DEF GHI JK", tagStyle: .gray_red, isFavorite: $isFavorite2, id: UUID()) { id, cardAction in
             switch cardAction{
             case .cardTapped:
                 print("the card was tapped: \(id)")
