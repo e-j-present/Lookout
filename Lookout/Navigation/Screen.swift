@@ -31,4 +31,5 @@ enum Screen: Hashable {
     
     // application detail
     case applicationDetail(id: UUID)
+    case editApplication
 }
