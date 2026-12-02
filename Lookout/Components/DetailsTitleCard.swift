@@ -20,15 +20,7 @@ struct DetailsTitleCard: View {
         VStack(spacing: 15){
             
             HStack{
-                Text(jobRole.first?.uppercased() ?? "?")
-                    .frame(width: 70, height: 70)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(.black)
-                    )
-                    .foregroundStyle(.white)
-                    .font(.title)
-                    .fontWeight(.semibold)
+                CompanyLogo(company: company)
                 
                 VStack(alignment: .leading){
                     HStack {

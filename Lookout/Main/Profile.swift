@@ -229,7 +229,8 @@ struct Profile: View {
                 onDone: dismissSheet
             )
         case .accentColor:
-            AccentColorSheet(onDone: dismissSheet)
+//            AccentColorSheet(onDone: dismissSheet)
+            EmptyView()
         case .defaultReminder:
             ChoiceSettingSheet(
                 title: "Default reminder",
