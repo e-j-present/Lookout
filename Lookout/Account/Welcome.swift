@@ -18,7 +18,7 @@ struct Welcome: View {
                 .padding()
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(.black)
+                        .fill(AccentTheme.shared.accentColor)
                 )
             //TODO: Remove this later. This is here so I don't have to log in each time to test the app
                 .onTapGesture {
@@ -47,7 +47,7 @@ struct Welcome: View {
                 Button("Log in"){
                     vm.push(.logIn)
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(AccentTheme.shared.accentColor)
                 .font(.subheadline)
                 .fontWeight(.semibold)
             }

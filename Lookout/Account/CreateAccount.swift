@@ -100,7 +100,11 @@ struct CreateAccount: View {
                 HStack{
                     ForEach(1..<5){ index in
                         Capsule()
-                            .foregroundStyle(index <= passwordStrength.rawValue ? .black : .secondary)
+                            .foregroundStyle(
+                                index <= passwordStrength.rawValue
+                                    ? AnyShapeStyle(AccentTheme.shared.accentColor)
+                                    : AnyShapeStyle(.secondary)
+                            )
                             .frame(height: 5)
                     }
 
@@ -178,7 +182,7 @@ struct CreateAccount: View {
                 Button("Log in"){
                     vm.replaceTop(with: .logIn)
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(AccentTheme.shared.accentColor)
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 

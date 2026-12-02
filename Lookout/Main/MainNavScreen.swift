@@ -20,12 +20,8 @@ struct MainNavScreen: View {
                 DashboardEmpty()
             } else if screen == .dashboard && !vm.jobs.isEmpty{
                 DashboardFirstRun()
-            } else if screen == .profile{
-                Spacer()
-                Text("Not Yet Implemented")
-                    .font(.title)
-                    .fontWeight(.bold)
-                Spacer()
+            } else if screen == .profile {
+                Profile()
             }
             // MARK: - nav bar
             Divider()
@@ -45,7 +41,7 @@ struct MainNavScreen: View {
                         Text("Dashboard")
                             .font(.footnote)
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AccentTheme.shared.accentColor)
                 }
                 Spacer()
                 
@@ -60,7 +56,7 @@ struct MainNavScreen: View {
                             .padding()
                             .background {
                                 Circle()
-                                    .fill(.black)
+                                    .fill(AccentTheme.shared.accentColor)
                                     
                             }
                             .shadow(radius: 5)
@@ -92,7 +88,7 @@ struct MainNavScreen: View {
                         Text("Profile")
                             .font(.footnote)
                     }
-                    .foregroundStyle(.black)
+                    .foregroundStyle(AccentTheme.shared.accentColor)
                 }
                 
                 Spacer()
@@ -127,7 +123,7 @@ struct SheetView: View{
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                 }
             }
             .padding(.vertical)

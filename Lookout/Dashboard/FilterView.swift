@@ -77,7 +77,7 @@ struct FilterView: View {
                     Image(systemName: "star.fill")
                 }
             }
-            .tint(.black)
+            .tint(AccentTheme.shared.accentColor)
             
             HStack{
                 CButton(text: "Rest", buttonType: .white, fullWidth: false) {
