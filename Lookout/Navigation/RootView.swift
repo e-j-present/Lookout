@@ -56,6 +56,9 @@ struct RootView: View {
             ApplicationDetailPage(id: id)
         case let .editApplication(id):
             EditApplication(id: id)
+
+        case .allReminders:
+            AllReminders()
         }
     }
 }

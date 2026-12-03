@@ -50,8 +50,29 @@ struct ReminderCard: View {
                 }
                 .foregroundStyle(alert ? .red : .black)
             }
+            
+            Spacer(minLength: 8)
+            
+            // shows the card can be tapped
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension ReminderCard {
+    /// Builds the card from a reminder. Red when it is due within a day or overdue.
+    init(reminder: Reminder) {
+        self.init(
+            title: reminder.title,
+            company: reminder.company,
+            reminder: reminder.formatRelativeDate(),
+            month: reminder.getMonthAsName(),
+            day: reminder.day.description,
+            alert: reminder.isWithinDays(days: 1) || reminder.isPastDate())
     }
 }
 

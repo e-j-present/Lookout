@@ -102,6 +102,16 @@ struct DashboardFirstRun: View {
                                 .fontWeight(.semibold)
                             Text("\(vm.dashboardReminders.count)")
                                 .foregroundStyle(.secondary)
+
+                            Spacer()
+
+                            Button {
+                                vm.push(.allReminders)
+                            } label: {
+                                Text("See all")
+                                    .font(.headline)
+                            }
+                            .tint(.primary)
                         }
                         if vm.dashboardReminders.isEmpty{
                             HStack{
@@ -130,15 +140,15 @@ struct DashboardFirstRun: View {
                             let dashboardReminders = vm.dashboardReminders
                             VStack(spacing: 0) {
                                 ForEach(Array(dashboardReminders.enumerated()), id: \.element.id) { index, reminder in
-                                    ReminderCard(
-                                        title: reminder.title,
-                                        company: reminder.company,
-                                        reminder: reminder.formatRelativeDate(),
-                                        month: reminder.getMonthAsName(),
-                                        day: reminder.day.description,
-                                        alert: reminder.isWithinDays(days: 1) || reminder.isPastDate()
-                                    )
-                                    .padding(.horizontal)
+                                    // tapping a reminder opens its job's application details
+                                    Button {
+                                        vm.push(.applicationDetail(id: reminder.jobID))
+                                    } label: {
+                                        ReminderCard(reminder: reminder)
+                                            .padding(.horizontal)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
 
                                     if index < dashboardReminders.count - 1 {
                                         Divider()

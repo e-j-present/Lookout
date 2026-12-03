@@ -20,6 +20,11 @@ struct SwipeToDelete<Content: View>: View {
         ZStack(alignment: .trailing) {
             Button(role: .destructive) {
                 onDelete()
+                // snap the row shut again, in case the delete was cancelled (e.g. in a confirmation dialog)
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isOpen = false
+                    offset = 0
+                }
             } label: {
                 Text("Delete")
                     .fontWeight(.semibold)

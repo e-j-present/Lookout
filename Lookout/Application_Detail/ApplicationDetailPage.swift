@@ -38,6 +38,10 @@ struct ApplicationDetailPage: View {
     @State var showStageOptions = false
     @State var showMateralsModal = false
     @State var showReminderModal = false
+    /// the reminder being edited. nil when the edit sheet is closed
+    @State var editingReminder: Reminder? = nil
+    /// the reminder waiting for the user to confirm its deletion
+    @State var reminderToDelete: Reminder? = nil
     
     @Environment(\.dismiss) private var dismiss
 
@@ -130,10 +134,17 @@ struct ApplicationDetailPage: View {
                     // every reminder for this job, including ones that are long overdue
                     ReminderDetails(reminders: job.reminders
                         .sorted { $0.date < $1.date }
-                        .map { ReminderItem(id: $0.id, title: $0.title, subtitle: $0.detailSubtitle) }
-                    ){
+                        .map { ReminderItem(id: $0.id, title: $0.title, subtitle: $0.detailSubtitle) },
+                    onAdd: {
                         showReminderModal = true
-                    }
+                    },
+                    // tap to edit or delete, swipe to delete
+                    onReminderTap: { item in
+                        editingReminder = job.reminders.first { $0.id == item.id }
+                    },
+                    onDelete: { item in
+                        reminderToDelete = job.reminders.first { $0.id == item.id }
+                    })
                 }
                 
                 // MARK: - Details
@@ -216,6 +227,30 @@ struct ApplicationDetailPage: View {
             }
             .sheet(isPresented: $showReminderModal) {
                 ReminderModal(jobID: id)
+                    .presentationDetents([.large])
+            }
+            .alert(
+                "Delete this reminder?",
+                isPresented: Binding(
+                    get: { reminderToDelete != nil },
+                    set: { if !$0 { reminderToDelete = nil } })
+            ) {
+                Button("Delete reminder", role: .destructive) {
+                    if let reminder = reminderToDelete {
+                        withAnimation {
+                            vm.deleteReminder(jobID: id, reminderID: reminder.id)
+                        }
+                    }
+                    reminderToDelete = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    reminderToDelete = nil
+                }
+            } message: {
+                Text("This can't be undone.")
+            }
+            .sheet(item: $editingReminder) { reminder in
+                ReminderModal(jobID: id, reminder: reminder)
                     .presentationDetents([.large])
             }
         }

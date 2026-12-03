@@ -21,6 +21,8 @@ struct ReminderDetails: View {
 
     var onAdd: (() -> Void)? = nil
     var onReminderTap: ((ReminderItem) -> Void)? = nil
+    /// when set, each row can be swiped to the left to reveal a Delete button
+    var onDelete: ((ReminderItem) -> Void)? = nil
 
     // MARK: - Customization
 
@@ -45,7 +47,17 @@ struct ReminderDetails: View {
 
             VStack(spacing: 0) {
                 ForEach(reminders) { reminder in
-                    reminderRow(reminder)
+                    if let onDelete {
+                        SwipeToDelete {
+                            withAnimation {
+                                onDelete(reminder)
+                            }
+                        } content: {
+                            reminderRow(reminder)
+                        }
+                    } else {
+                        reminderRow(reminder)
+                    }
 
                     if reminder.id != reminders.last?.id {
                         Divider()
@@ -89,12 +101,12 @@ struct ReminderDetails: View {
         _ reminder: ReminderItem
     ) -> some View {
         if let onReminderTap {
-            Button {
-                onReminderTap(reminder)
-            } label: {
-                rowContent(reminder)
-            }
-            .buttonStyle(.plain)
+            // a tap gesture instead of a Button, so swiping the row (see SwipeToDelete) doesn't also count as a tap
+            rowContent(reminder)
+                .onTapGesture {
+                    onReminderTap(reminder)
+                }
+                .accessibilityAddTraits(.isButton)
         } else {
             rowContent(reminder)
         }

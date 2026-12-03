@@ -10,20 +10,33 @@ import SwiftUI
 struct ReminderModal: View {
     @Environment(\.dismiss) private var dismiss
     
-    /// the job the new reminder is added to
+    /// the job the reminder belongs to
     let jobID: UUID
+    /// the reminder being edited. nil when creating a new one
+    let existing: Reminder?
     
     let vm = ViewModel.shared
     
     private let presets = ["Take online assessment", "Prepare for interview", "Follow up", "Application deadline"]
     
-    @State private var title: String = ""
-    @State private var date = Date()
-    @State private var time = Date()
-    @State private var notify: ReminderNotifyOption = .dayBefore
+    @State private var title: String
+    @State private var date: Date
+    @State private var time: Date
+    @State private var notify: ReminderNotifyOption
     
     @State private var showDatePicker = false
     @State private var showTimePicker = false
+    @State private var showDeleteConfirmation = false
+    
+    /// Pass `reminder` to edit (or delete) an existing reminder, leave it out to create a new one.
+    init(jobID: UUID, reminder: Reminder? = nil) {
+        self.jobID = jobID
+        self.existing = reminder
+        _title = State(initialValue: reminder?.title ?? "")
+        _date = State(initialValue: reminder?.date ?? Date())
+        _time = State(initialValue: reminder?.date ?? Date())
+        _notify = State(initialValue: reminder?.notify ?? .dayBefore)
+    }
     
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -58,7 +71,7 @@ struct ReminderModal: View {
 
             // title and close button
             HStack{
-                Text("New reminder")
+                Text(existing == nil ? "New reminder" : "Edit reminder")
                     .font(.title)
                     .fontWeight(.semibold)
 
@@ -145,12 +158,33 @@ struct ReminderModal: View {
 
             Spacer()
 
-            CButton(text: "Save reminder", buttonType: .black, fullWidth: true) {
-                vm.addReminder(jobID: jobID, title: trimmedTitle, date: dueDate, notify: notify)
-                dismiss()
+            VStack(spacing: 12) {
+                CButton(text: existing == nil ? "Save reminder" : "Save changes", buttonType: .black, fullWidth: true) {
+                    if let existing {
+                        vm.updateReminder(jobID: jobID, reminderID: existing.id, title: trimmedTitle, date: dueDate, notify: notify)
+                    } else {
+                        vm.addReminder(jobID: jobID, title: trimmedTitle, date: dueDate, notify: notify)
+                    }
+                    dismiss()
+                }
+                .disabled(trimmedTitle.isEmpty)
+                .opacity(trimmedTitle.isEmpty ? 0.5 : 1)
+                
+                if let existing {
+                    CButton(text: "Delete reminder", buttonType: .destructive, fullWidth: true) {
+                        showDeleteConfirmation = true
+                    }
+                    .alert("Delete this reminder?", isPresented: $showDeleteConfirmation) {
+                        Button("Delete reminder", role: .destructive) {
+                            vm.deleteReminder(jobID: jobID, reminderID: existing.id)
+                            dismiss()
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("This can't be undone.")
+                    }
+                }
             }
-            .disabled(trimmedTitle.isEmpty)
-            .opacity(trimmedTitle.isEmpty ? 0.5 : 1)
 
         }
         .frame(maxHeight: .infinity, alignment: .top)

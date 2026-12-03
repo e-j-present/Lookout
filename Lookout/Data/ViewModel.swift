@@ -480,6 +480,21 @@ final class ViewModel {
             Reminder(jobID: jobID, title: title, company: jobs[i].company, date: date, notify: notify, kind: .custom))
     }
 
+    /// Changes an existing reminder's title, date and notify option (used by the edit reminder screen).
+    func updateReminder(jobID: UUID, reminderID: UUID, title: String, date: Date, notify: ReminderNotifyOption) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }),
+              let r = jobs[i].reminders.firstIndex(where: { $0.id == reminderID }) else { return }
+        jobs[i].reminders[r].title = title
+        jobs[i].reminders[r].date = date
+        jobs[i].reminders[r].notify = notify
+    }
+
+    /// Deletes a reminder from its job.
+    func deleteReminder(jobID: UUID, reminderID: UUID) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        jobs[i].reminders.removeAll { $0.id == reminderID }
+    }
+
     /// Sets the job's deadline and keeps its deadline reminder in step:
     /// - clearing the deadline removes the deadline reminder
     /// - changing it moves an existing deadline reminder (keeping how many days before it was set)
