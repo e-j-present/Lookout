@@ -120,7 +120,7 @@ struct SearchPreferences: View {
                 Text("Profile")
             }
             .font(.body)
-            .foregroundStyle(.primary)
+            .foregroundStyle(Color.lookoutAccent)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Back to Profile")
@@ -355,7 +355,7 @@ private struct MonthYearPickerSheet: View {
                 Button("Done") {
                     save()
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.lookoutAccent)
                 .fontWeight(.semibold)
             }
 

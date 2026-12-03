@@ -73,7 +73,7 @@ struct MatieralsModal: View {
         HStack(spacing: 12) {
             ZStack {
                 if isSelected {
-                    Circle().fill(.primary)
+                    Circle().fill(Color.lookoutAccent)
                     Circle().fill(.background).frame(width: 8, height: 8)
                 } else {
                     Circle().strokeBorder(.tertiary, lineWidth: 1.5)

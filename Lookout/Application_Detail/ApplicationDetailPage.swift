@@ -102,7 +102,7 @@ struct ApplicationDetailPage: View {
                                 Text("Update")
                                     .font(.headline)
                             }
-                            .tint(.primary)
+                            .tint(Color.lookoutAccent)
                         }
 
                         ProgressTimeline(

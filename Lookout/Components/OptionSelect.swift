@@ -26,14 +26,14 @@ struct OptionSelect: View {
                 ZStack {
                     Circle()
                         .stroke(
-                            isSelected ? Color.primary : Color.gray.opacity(0.3),
+                            isSelected ? Color.lookoutAccent : Color.gray.opacity(0.3),
                             lineWidth: 4
                         )
                         .frame(width: 30, height: 30)
                     // fills in the circle
                     if isSelected {
                         Circle()
-                            .fill(Color.primary)
+                            .fill(Color.lookoutAccent)
                             .frame(width: 15, height: 15)
                     }
                 }
@@ -66,7 +66,7 @@ struct OptionSelect: View {
                 RoundedRectangle(cornerRadius: 20)
                     .stroke(
                         isSelected
-                        ? Color.primary
+                        ? Color.lookoutAccent
                         : Color.gray.opacity(0.3),
                         lineWidth: isSelected ? 3 : 2
                     )

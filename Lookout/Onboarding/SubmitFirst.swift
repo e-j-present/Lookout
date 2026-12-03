@@ -192,7 +192,7 @@ struct GatheringInfoView: View {
 
                         HStack(spacing: 12) {
                             ProgressView()
-                                .tint(.primary)
+                                .tint(Color.lookoutAccent)
 
                             Text("Finding company, role, and source")
                                 .font(.callout)

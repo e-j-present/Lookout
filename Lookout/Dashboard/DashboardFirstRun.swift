@@ -66,6 +66,7 @@ struct DashboardFirstRun: View {
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.lookoutAccent)
                     )
                 }
                 
@@ -111,7 +112,7 @@ struct DashboardFirstRun: View {
                                 Text("See all")
                                     .font(.headline)
                             }
-                            .tint(.primary)
+                            .tint(Color.lookoutAccent)
                         }
                         if vm.dashboardReminders.isEmpty{
                             HStack{
@@ -288,11 +289,11 @@ struct SearchAndFilter: View {
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .padding()
-                    .foregroundStyle(vm.hasFilters ? .white : .black)
+                    .foregroundStyle(vm.hasFilters ? Color.white : Color.lookoutAccent)
                     .frame(maxHeight: .infinity)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(vm.hasFilters ? Color.black : Color.white)
+                            .fill(vm.hasFilters ? Color.lookoutAccent : Color.white)
                             .stroke(vm.hasFilters ? Color.clear : Color(.tertiaryLabel), lineWidth: 1)
                     )
             }
@@ -371,7 +372,7 @@ struct FilterCardTitle: View {
                     } label: {
                         Text("Clear All")
                             .font(.headline)
-                            .foregroundStyle(.black)
+                            .foregroundStyle(Color.lookoutAccent)
                     }
                     Spacer()
                 }

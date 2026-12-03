@@ -27,7 +27,7 @@ struct JobDescriptionCard: View {
                 } label: {
                     Text(isExpanded ? "Show less" : "Show more")
                         .font(.headline)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.lookoutAccent)
                 }
                 .buttonStyle(.plain)
             }

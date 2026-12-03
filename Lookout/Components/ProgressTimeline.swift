@@ -27,7 +27,7 @@ struct ProgressTimeline: View {
     let steps: [TimelineStep]
     let currentStep: Int
 
-    var primaryColor: Color = .primary
+    var primaryColor: Color = Color.lookoutAccent
     var secondaryColor: Color = .gray.opacity(0.4)
 
     var circleDiameter: CGFloat = 26
