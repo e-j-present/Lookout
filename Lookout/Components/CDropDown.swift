@@ -215,7 +215,7 @@ struct CDropDown: View {
                                 weight: .semibold
                             )
                         )
-                        .foregroundStyle(primaryColor)
+                        .foregroundStyle(Color.lookoutAccent)
                 }
             }
             .padding(.horizontal, horizontalPadding)

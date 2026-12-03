@@ -45,6 +45,10 @@ final class AccentTheme {
 }
 
 extension Color {
+    /// The user's chosen accent color (see the Profile page). Use this instead of `.primary` or `.black`
+    /// for buttons, toggles, selected circles and other interactive elements. Titles stay `.primary`.
+    static var lookoutAccent: Color { AccentTheme.shared.accentColor }
+
     init(hex: String) {
         let cleanedHex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         let value = UInt64(cleanedHex, radix: 16) ?? 0

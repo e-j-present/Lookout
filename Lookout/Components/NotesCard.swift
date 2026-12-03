@@ -75,6 +75,7 @@ struct NotesCard: View {
                 .font(.headline)
             }
             .buttonStyle(.plain)
+            .foregroundStyle(Color.lookoutAccent)
             .disabled(onAdd == nil)
         }
         .foregroundStyle(primaryColor)

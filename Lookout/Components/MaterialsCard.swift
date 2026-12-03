@@ -25,7 +25,7 @@ struct MaterialsCard: View {
                     Text("Attach")
                 }
                 .font(.headline)
-                .tint(.primary)
+                .tint(Color.lookoutAccent)
                 
                 
             }

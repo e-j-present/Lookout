@@ -34,7 +34,7 @@ struct DetailsTitleCard: View {
                             Image(systemName: isFavorite ? "star.fill" : "star")
                                 .font(.title3)
                         }
-                        .tint(.primary)
+                        .tint(Color.lookoutAccent)
                     }
                     Text("\(company) • \(source.label)")
                         .font(.callout)

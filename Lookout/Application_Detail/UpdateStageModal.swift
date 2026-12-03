@@ -305,7 +305,7 @@ struct UpdateStageModal: View {
         HStack(spacing: 12) {
             ZStack {
                 if isSelected {
-                    Circle().fill(.primary)
+                    Circle().fill(Color.lookoutAccent)
                     Circle().fill(.background).frame(width: 8, height: 8)
                 } else if completed {
                     Circle().fill(.quinary)
@@ -441,7 +441,7 @@ struct UpdateStageModal: View {
                     set: { addReminder = $0 })) {
                     Text("Add a reminder for this stage")
                 }
-                .tint(.primary)
+                .tint(Color.lookoutAccent)
                 .disabled(reminderKey == nil)
 
                 if let reminderCaption {

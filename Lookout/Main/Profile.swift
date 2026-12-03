@@ -229,8 +229,7 @@ struct Profile: View {
                 onDone: dismissSheet
             )
         case .accentColor:
-//            AccentColorSheet(onDone: dismissSheet)
-            EmptyView()
+            AccentColorSheet(onDone: dismissSheet)
         case .defaultReminder:
             ChoiceSettingSheet(
                 title: "Default reminder",
@@ -509,7 +508,7 @@ private struct SheetHeader: View {
             Spacer()
 
             Button(buttonTitle, action: action)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.lookoutAccent)
                 .fontWeight(.semibold)
         }
     }
@@ -678,7 +677,7 @@ private struct FilesSheet: View {
 }
 
 private struct AccentColorSheet: View {
-    private var accentTheme = AccentTheme.shared
+    var accentTheme = AccentTheme.shared
     let onDone: () -> Void
 
     private let presets = [
