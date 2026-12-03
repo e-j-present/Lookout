@@ -149,7 +149,8 @@ struct Job: Identifiable{
     var source: JobSource
     var status: JobStatus
     var isFavorite: Bool = false
-    var reminder: Reminder? = nil
+    /// Every reminder for this job. See `ViewModel.reminders` for all reminders across jobs.
+    var reminders: [Reminder] = []
     let id = UUID()
     
     var notes: [NoteItem] = []
@@ -216,78 +217,73 @@ enum StageKey: Hashable {
 }
 
 // MARK: - Reminder Struct
+
+/// How long before a reminder's date and time the user wants to be notified.
+/// (Notifications aren't wired yet; this is only stored on the reminder.)
+enum ReminderNotifyOption: CaseIterable, Hashable {
+    case atTime, hourBefore, dayBefore
+
+    var label: String {
+        switch self {
+        case .atTime: return "At time"
+        case .hourBefore: return "1 hour before"
+        case .dayBefore: return "1 day before"
+        }
+    }
+}
+
+/// What a reminder belongs to. Deadline and stage reminders follow the job's deadline / stage dates when they change,
+/// custom reminders (made in the reminder modal) never change on their own.
+enum ReminderKind: Hashable {
+    case custom
+    /// created from the application deadline (the "Remind me 2 days before" toggle)
+    case deadline
+    /// created from a scheduled stage (online assessment or an interview round)
+    case stage(StageKey)
+}
+
 struct Reminder: Identifiable{
-    var date: Date!
-    
-    var year: Int
-    var month: Int
-    var day: Int
-    var hour: Int?
-    var min: Int?
+    let id: UUID
+    /// the job this reminder belongs to
+    var jobID: UUID
     var title: String
     var company: String
-    
-    var id = UUID()
-    
-    private var components: DateComponents!
-    
-    init(year: Int, month: Int, day: Int, hour: Int? = nil, min: Int? = nil, title: String, company: String) {
-        self.year = year
-        self.month = month
-        self.day = day
-        self.hour = hour
-        self.min = min
+    /// the date and time the reminder is due
+    var date: Date
+    var notify: ReminderNotifyOption
+    var kind: ReminderKind
+
+    init(
+        jobID: UUID,
+        title: String,
+        company: String,
+        date: Date,
+        notify: ReminderNotifyOption = .dayBefore,
+        kind: ReminderKind = .custom
+    ) {
+        self.id = UUID()
+        self.jobID = jobID
         self.title = title
         self.company = company
-        
-        self.components = DateComponents()
-        
-        updateDate(year: self.year, month: self.month, day: self.day, hour: self.hour, min: self.min)
-    }
-    
-    init(date: Date, title: String, company: String) {
         self.date = date
-        self.title = title
-        self.company = company
-        self.components = DateComponents()
-        
-        // Extract the exact integer components reliably using the user's current calendar
-        let calendar = Calendar.current
-        let dateComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        
-        // Assign the extracted values
-        self.year = dateComponents.year ?? -1
-        self.month = dateComponents.month ?? -1
-        self.day = dateComponents.day ?? -1
-        
-        // Matching your first init where hour and min are Int?
-        self.hour = dateComponents.hour
-        self.min = dateComponents.minute
-        
-        // Don't forget to sync everything if needed
-        updateDate(year: self.year, month: self.month, day: self.day, hour: self.hour, min: self.min)
+        self.notify = notify
+        self.kind = kind
     }
-    
-    mutating func updateDate(year: Int? , month: Int?, day: Int?, hour: Int?, min: Int?){
-        if let year = year{
-            self.components.year = year
-        }
-        if let month = month{
-            self.components.month = month
-        }
-        if let day = day{
-            self.components.day = day
-        }
-        if let hour = hour{
-            self.components.hour = hour
-        }
-        if let min = min{
-            self.components.minute = min
-        }
-        
-        self.date = Calendar.current.date(from: self.components)
+
+    // pieces of the date, taken from the user's current calendar
+    var year: Int { Calendar.current.component(.year, from: date) }
+    var month: Int { Calendar.current.component(.month, from: date) }
+    var day: Int { Calendar.current.component(.day, from: date) }
+    var hour: Int { Calendar.current.component(.hour, from: date) }
+    var min: Int { Calendar.current.component(.minute, from: date) }
+
+    /// e.g. "Wed, Oct 15 • 6:00 PM • 1 day before". Used in the application's reminder list.
+    var detailSubtitle: String {
+        let day = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        let time = date.formatted(date: .omitted, time: .shortened)
+        return "\(day) • \(time) • \(notify.label)"
     }
-    
+
     func formatRelativeDate() -> String {
         let calendar = Calendar.current
         let now = Date()
@@ -432,7 +428,148 @@ final class ViewModel {
     // text typed into the dashboard search bar; matched against role, company and source
     var searchText: String = ""
     
-    var reminders: [Reminder] = []
+    // MARK: - Reminders
+    // Reminders are stored on their job (`Job.reminders`). These are the ways to read them across all jobs.
+
+    /// Default number of days before the application deadline for the "Remind me ... before" reminder.
+    /// TODO: replace with the value from the settings page once it is wired.
+    static let defaultDeadlineReminderDays = 2
+    /// Hour of the day (24h) used for reminders that are created from a date with no time, like the deadline.
+    static let defaultReminderHour = 9
+    /// Max number of reminders shown in the dashboard's "Due Soon" quick look.
+    static let dashboardReminderLimit = 10
+
+    /// Every reminder from every job, ordered by due date (soonest first).
+    var reminders: [Reminder] {
+        jobs.flatMap(\.reminders).sorted { $0.date < $1.date }
+    }
+
+    /// Reminders for the dashboard quick look: due yesterday or later (anything overdue longer is hidden),
+    /// ordered by due date and limited to `dashboardReminderLimit`. Upcoming reminders always show, however far away.
+    var dashboardReminders: [Reminder] {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: Date())
+        let startOfYesterday = calendar.date(byAdding: .day, value: -1, to: startOfToday) ?? startOfToday
+
+        return Array(reminders.filter { $0.date >= startOfYesterday }.prefix(Self.dashboardReminderLimit))
+    }
+
+    /// The date a deadline reminder is due: `daysBefore` days before the deadline, at `defaultReminderHour`.
+    func deadlineReminderDate(for deadline: Date, daysBefore: Int = ViewModel.defaultDeadlineReminderDays) -> Date {
+        let calendar = Calendar.current
+        let day = calendar.date(byAdding: .day, value: -daysBefore, to: calendar.startOfDay(for: deadline)) ?? deadline
+        return calendar.date(bySettingHour: Self.defaultReminderHour, minute: 0, second: 0, of: day) ?? day
+    }
+
+    /// Title used for a scheduled stage's reminder, like "Online assessment" or "Interview 2".
+    func stageReminderTitle(for key: StageKey, rounds: Int) -> String {
+        switch key {
+        case .onlineAssessment:
+            return "Online assessment"
+        case .interview(let round):
+            return rounds == 1 ? "Interview" : "Interview \(round)"
+        default:
+            return "Stage"
+        }
+    }
+
+    /// Adds a custom reminder to a job (used by the reminder modal).
+    func addReminder(jobID: UUID, title: String, date: Date, notify: ReminderNotifyOption) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        jobs[i].reminders.append(
+            Reminder(jobID: jobID, title: title, company: jobs[i].company, date: date, notify: notify, kind: .custom))
+    }
+
+    /// Changes an existing reminder's title, date and notify option (used by the edit reminder screen).
+    func updateReminder(jobID: UUID, reminderID: UUID, title: String, date: Date, notify: ReminderNotifyOption) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }),
+              let r = jobs[i].reminders.firstIndex(where: { $0.id == reminderID }) else { return }
+        jobs[i].reminders[r].title = title
+        jobs[i].reminders[r].date = date
+        jobs[i].reminders[r].notify = notify
+    }
+
+    /// Deletes a reminder from its job.
+    func deleteReminder(jobID: UUID, reminderID: UUID) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        jobs[i].reminders.removeAll { $0.id == reminderID }
+    }
+
+    /// Sets the job's deadline and keeps its deadline reminder in step:
+    /// - clearing the deadline removes the deadline reminder
+    /// - changing it moves an existing deadline reminder (keeping how many days before it was set)
+    /// Other reminders are never touched. Setting a deadline on a job without a deadline reminder does not create one.
+    func updateDeadline(jobID: UUID, deadline: Date?) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        let calendar = Calendar.current
+        let oldDeadline = jobs[i].deadline
+        jobs[i].deadline = deadline
+
+        guard let deadline else {
+            jobs[i].reminders.removeAll { $0.kind == .deadline }
+            return
+        }
+
+        for r in jobs[i].reminders.indices where jobs[i].reminders[r].kind == .deadline {
+            var daysBefore = Self.defaultDeadlineReminderDays
+            if let oldDeadline {
+                let from = calendar.startOfDay(for: jobs[i].reminders[r].date)
+                let to = calendar.startOfDay(for: oldDeadline)
+                daysBefore = calendar.dateComponents([.day], from: from, to: to).day ?? daysBefore
+            }
+            jobs[i].reminders[r].date = deadlineReminderDate(for: deadline, daysBefore: daysBefore)
+        }
+    }
+
+    /// Adds, or replaces, the reminder for a scheduled stage using that stage's date and time.
+    func setStageReminder(jobID: UUID, key: StageKey) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }),
+              key.isScheduled,
+              let date = jobs[i].stageDates[key] else { return }
+
+        jobs[i].reminders.removeAll { $0.kind == .stage(key) }
+        jobs[i].reminders.append(Reminder(
+            jobID: jobID,
+            title: stageReminderTitle(for: key, rounds: interviewStepCount(for: jobs[i])),
+            company: jobs[i].company,
+            date: date,
+            notify: .dayBefore,
+            kind: .stage(key)))
+    }
+
+    /// Removes the reminder for a stage, if there is one.
+    func removeStageReminder(jobID: UUID, key: StageKey) {
+        guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
+        jobs[i].reminders.removeAll { $0.kind == .stage(key) }
+    }
+
+    /// Whether the job has a reminder for the given stage.
+    func hasStageReminder(jobID: UUID, key: StageKey) -> Bool {
+        jobs.first(where: { $0.id == jobID })?.reminders.contains { $0.kind == .stage(key) } ?? false
+    }
+
+    /// Makes the job's stage reminders match its stage dates: a reminder follows its stage's date,
+    /// and is removed when the stage no longer has a date or no longer exists.
+    private func syncStageReminders(at i: Int) {
+        let rounds = interviewStepCount(for: jobs[i])
+        var synced: [Reminder] = []
+
+        for var reminder in jobs[i].reminders {
+            guard case .stage(let key) = reminder.kind else {
+                synced.append(reminder)
+                continue
+            }
+            // dropped when the date was removed or the interview round no longer exists
+            guard let date = jobs[i].stageDates[key] else { continue }
+            if case .interview(let round) = key, round > rounds { continue }
+
+            reminder.date = date
+            reminder.title = stageReminderTitle(for: key, rounds: rounds)
+            synced.append(reminder)
+        }
+        jobs[i].reminders = synced
+    }
+
     var uploadedMaterials: [Material] = [
         Material(title: "My_Resume.pdf", type: .resume, date: Calendar.current.date(byAdding: .day, value: -5, to: Date())!),
         Material(title: "Google_CoverLetter.pdf", type: .coverLetter, date: Calendar.current.date(byAdding: .day, value: -3, to: Date())!),
@@ -541,12 +678,20 @@ final class ViewModel {
     }
     
     // method to create a job
-    func createJob(job: Job){
-        if let reminder = job.reminder{
-            reminders.append(reminder)
+    /// Pass `remindBeforeDeadline: true` to also create the deadline reminder
+    /// (`defaultDeadlineReminderDays` before the job's deadline). It is skipped if the job has no deadline.
+    func createJob(job: Job, remindBeforeDeadline: Bool = false){
+        var job = job
+        if remindBeforeDeadline, let deadline = job.deadline {
+            job.reminders.append(Reminder(
+                jobID: job.id,
+                title: "Application deadline",
+                company: job.company,
+                date: deadlineReminderDate(for: deadline),
+                notify: .atTime,
+                kind: .deadline))
         }
         jobs.append(job)
-        
     }
     // MARK: - Stage Timeline
     // The timeline is: Saved, Applied, Online Assessment, Interview (1...N), Offer.
@@ -684,6 +829,9 @@ final class ViewModel {
         default:
             jobs[i].status = .closed
         }
+
+        // stage reminders follow the stage dates (and go away with removed dates or rounds)
+        syncStageReminders(at: i)
     }
 
     /// Adds another interview round and moves the job to it.
@@ -727,10 +875,7 @@ final class ViewModel {
             dummyJobs.append(job)
         }
 
-        jobs = dummyJobs
-
-        // Generate 5 reminders associated with random jobs
-        var dummyReminders: [Reminder] = []
+        // Generate 5 reminders attached to random jobs
         let calendar = Calendar.current
         let reminderTitles = [
             "Follow up on application",
@@ -740,35 +885,29 @@ final class ViewModel {
             "Check application status"
         ]
 
-        for index in 0..<5 {
-            let job = dummyJobs.randomElement()!
+        for title in reminderTitles {
+            let index = dummyJobs.indices.randomElement()!
 
             let randomDays = Int.random(in: -15...14)
-            let date = calendar.date(byAdding: .day, value: randomDays, to: Date())!
-            let components = calendar.dateComponents([.year, .month, .day], from: date)
+            let day = calendar.date(byAdding: .day, value: randomDays, to: Date())!
+            let date = calendar.date(
+                bySettingHour: Int.random(in: 9...17),
+                minute: [0, 15, 30, 45].randomElement()!,
+                second: 0,
+                of: day) ?? day
 
-            // First 3 reminders have a time
-            let hasTime = index < 3
-
-            let reminder = Reminder(
-                year: components.year!,
-                month: components.month!,
-                day: components.day!,
-                hour: hasTime ? Int.random(in: 9...17) : nil,
-                min: hasTime ? [0, 15, 30, 45].randomElement()! : nil,
-                title: reminderTitles[index],
-                company: job.company
-            )
-
-            dummyReminders.append(reminder)
+            dummyJobs[index].reminders.append(Reminder(
+                jobID: dummyJobs[index].id,
+                title: title,
+                company: dummyJobs[index].company,
+                date: date))
         }
 
-        reminders = dummyReminders
+        jobs = dummyJobs
     }
     // dummy method used for demostration that removes all jobs from the list
     func clearJobList(){
         jobs = []
-        reminders = []
         filters.removeAll()
     }
     // create an account, first checks user information (ie email not empty, password is good) and displays a UI element if there is an error

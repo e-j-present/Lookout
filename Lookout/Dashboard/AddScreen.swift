@@ -11,7 +11,8 @@ struct AddScreen: View {
     
     let vm = ViewModel.shared
     @State var selectedStage: JobStatus = .saved
-    @State var date = Date()
+    /// application deadline. nil until the user picks one
+    @State var deadline: Date? = nil
     @State private var isOn = false
     private let hasError: Bool
     private let showTop: Bool
@@ -37,7 +38,7 @@ struct AddScreen: View {
                     vm.pop()
                 } label: {
                     Text("Cancel")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                         .font(.title2)
                 }
                 Spacer()
@@ -92,14 +93,19 @@ struct AddScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             
-            DateDropdown(date: $date, title: "Application deadline (optional)")
+            OptionalDateDropdown(date: $deadline, title: "Application deadline")
             
             HStack {
-                Text("Remind me 2 days before")
+                Text("Remind me \(ViewModel.defaultDeadlineReminderDays) days before")
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                 Toggle("", isOn: $isOn)
-                    .tint(.black)
+                    .tint(AccentTheme.shared.accentColor)
+            }
+            
+            if (isOn && deadline == nil){
+                Text("You must select a deadline to create a reminder")
+                    .foregroundStyle(.secondary)
             }
             
             Spacer()
@@ -107,22 +113,20 @@ struct AddScreen: View {
             HStack{
                 CButton(text: "Save application", buttonType: .black, fullWidth: true) {
                     
-                    // if the user wants a reminder 2 days before
-                    var r: Reminder? = nil
-                    if isOn {
-                        let twoDaysBefore = Calendar.current.date(byAdding: .day, value: -2, to: date)
-                        r = Reminder(date: twoDaysBefore ?? Date(timeIntervalSince1970: 0), title: roleText, company: companyText)
-                    }
-                    
-                    
-                    vm.createJob(job: Job(
-                        role: roleText,
-                        company: companyText,
-                        source: JobSource.stringToJobSource(sourceText),
-                        status: selectedStage,
-                        reminder: r))
+                    // when the toggle is on, createJob also adds a reminder before the deadline
+                    vm.createJob(
+                        job: Job(
+                            role: roleText,
+                            company: companyText,
+                            source: JobSource.stringToJobSource(sourceText),
+                            status: selectedStage,
+                            deadline: deadline),
+                        remindBeforeDeadline: isOn)
                     vm.pop()
                 }
+                // a deadline reminder needs a deadline
+                .disabled(isOn && deadline == nil)
+                .opacity(isOn && deadline == nil ? 0.5 : 1)
                 Spacer()
             }
         }

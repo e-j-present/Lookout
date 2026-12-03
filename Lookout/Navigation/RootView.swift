@@ -7,6 +7,7 @@
 import SwiftUI
 struct RootView: View {
     @Bindable var vm = ViewModel.shared
+    private var accentTheme = AccentTheme.shared
 
     var body: some View {
         NavigationStack(path: $vm.path) {
@@ -15,6 +16,7 @@ struct RootView: View {
                     destination(for: screen)
                 }
         }
+        .tint(accentTheme.accentColor)
     }
 
     @ViewBuilder
@@ -54,6 +56,9 @@ struct RootView: View {
             ApplicationDetailPage(id: id)
         case let .editApplication(id):
             EditApplication(id: id)
+
+        case .allReminders:
+            AllReminders()
         }
     }
 }

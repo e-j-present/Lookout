@@ -39,7 +39,7 @@ struct Chip: View {
         switch chipType {
         case .black:
             Capsule()
-                .fill(.black)
+                .fill(AccentTheme.shared.accentColor)
         case .white:
             Capsule()
                 .fill(.white)

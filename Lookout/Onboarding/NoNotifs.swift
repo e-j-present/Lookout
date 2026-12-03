@@ -50,7 +50,7 @@ struct NoNotifs: View {
             Button("Continue without") {
                 vm.push(.firstApplication)
             }
-            .foregroundStyle(.black)
+            .foregroundStyle(AccentTheme.shared.accentColor)
         }
         .navigationBarBackButtonHidden(true)
     }

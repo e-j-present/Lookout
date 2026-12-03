@@ -41,15 +41,7 @@ struct SavedApplicationCard: View {
     var body: some View {
         HStack(spacing: 12) {
             // MARK: - Company Logo
-            Text(company.first?.uppercased() ?? "?")
-                .frame(width: 60, height: 60)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(.black)
-                )
-                .foregroundStyle(.white)
-                .font(.title2)
-                .fontWeight(.semibold)
+            CompanyLogo(company: company)
                 .frame(maxHeight: .infinity, alignment: .top)
 
             // MARK: - Main content
@@ -100,7 +92,7 @@ struct SavedApplicationCard: View {
                 Image(systemName: isFavorite ? "star.fill" : "star")
                     .font(.title2)
             }
-            .tint(.black)
+            .tint(AccentTheme.shared.accentColor)
             .buttonStyle(.borderless)
             .frame(maxHeight: .infinity, alignment: .top)
         }
@@ -120,6 +112,7 @@ struct SavedApplicationCard: View {
         }
     }
 }
+
 
 #Preview {
     @Previewable @State var isFavorite1 = false

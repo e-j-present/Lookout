@@ -60,7 +60,7 @@ struct DashboardFirstRun: View {
                                 Image(systemName: "xmark")
                             }
                         }
-                        Text("Your first application is saved. Tap + to paste your next link, and udpate stages as you hear back.")
+                        Text("Your first application is saved. Tap + to paste your next link, and update stages as you hear back.")
                     }
                     .foregroundStyle(.white)
                     .padding()
@@ -100,10 +100,20 @@ struct DashboardFirstRun: View {
                             Text("Due Soon")
                                 .font(.title2)
                                 .fontWeight(.semibold)
-                            Text("\(vm.reminders.count)")
+                            Text("\(vm.dashboardReminders.count)")
                                 .foregroundStyle(.secondary)
+
+                            Spacer()
+
+                            Button {
+                                vm.push(.allReminders)
+                            } label: {
+                                Text("See all")
+                                    .font(.headline)
+                            }
+                            .tint(.primary)
                         }
-                        if vm.reminders.isEmpty{
+                        if vm.dashboardReminders.isEmpty{
                             HStack{
                                 Image(systemName: "circle.fill")
                                     .resizable()
@@ -127,19 +137,20 @@ struct DashboardFirstRun: View {
                             )
                         } else{
                             
+                            let dashboardReminders = vm.dashboardReminders
                             VStack(spacing: 0) {
-                                ForEach(Array(vm.reminders.enumerated()), id: \.element.id) { index, reminder in
-                                    ReminderCard(
-                                        title: reminder.title,
-                                        company: reminder.company,
-                                        reminder: reminder.formatRelativeDate(),
-                                        month: reminder.getMonthAsName(),
-                                        day: reminder.day.description,
-                                        alert: reminder.isWithinDays(days: 1) || reminder.isPastDate()
-                                    )
-                                    .padding(.horizontal)
+                                ForEach(Array(dashboardReminders.enumerated()), id: \.element.id) { index, reminder in
+                                    // tapping a reminder opens its job's application details
+                                    Button {
+                                        vm.push(.applicationDetail(id: reminder.jobID))
+                                    } label: {
+                                        ReminderCard(reminder: reminder)
+                                            .padding(.horizontal)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
 
-                                    if index < vm.reminders.count - 1 {
+                                    if index < dashboardReminders.count - 1 {
                                         Divider()
                                     }
                                 }

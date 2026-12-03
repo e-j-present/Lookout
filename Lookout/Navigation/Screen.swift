@@ -32,4 +32,7 @@ enum Screen: Hashable {
     // application detail
     case applicationDetail(id: UUID)
     case editApplication(id: UUID)
+
+    // reminders
+    case allReminders
 }

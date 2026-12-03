@@ -30,7 +30,7 @@ struct CButton: View {
     private var backgroundColor: Color {
         switch buttonType {
         case .black:
-            return .black
+            return AccentTheme.shared.accentColor
         case .white:
             return .white
         case .destructive:
@@ -67,7 +67,7 @@ struct CButton: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(.black, lineWidth: buttonType == .white ? 1 : 0)
+                    .stroke(AccentTheme.shared.accentColor, lineWidth: buttonType == .white ? 1 : 0)
             )
         }
         .buttonStyle(.plain)

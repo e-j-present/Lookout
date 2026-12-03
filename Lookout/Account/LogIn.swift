@@ -52,7 +52,7 @@ struct LogIn: View {
                     Text("Forgot Password")
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.black)
+                        .foregroundStyle(AccentTheme.shared.accentColor)
                 }
             }
             CButton(text: "Log in", buttonType: .black, fullWidth: true) {
@@ -82,7 +82,7 @@ struct LogIn: View {
                 Button("Create an Account"){
                     vm.replaceTop(with: .createAccount)
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(AccentTheme.shared.accentColor)
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 Spacer()

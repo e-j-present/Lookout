@@ -35,7 +35,7 @@ struct Notifications: View {
             Button("Not now") {
                 vm.push(.noNotifs)
             }
-            .foregroundStyle(.black)
+            .foregroundStyle(AccentTheme.shared.accentColor)
 
         }
         .navigationBarBackButtonHidden(true)
