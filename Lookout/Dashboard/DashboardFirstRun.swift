@@ -60,7 +60,7 @@ struct DashboardFirstRun: View {
                                 Image(systemName: "xmark")
                             }
                         }
-                        Text("Your first application is saved. Tap + to paste your next link, and udpate stages as you hear back.")
+                        Text("Your first application is saved. Tap + to paste your next link, and update stages as you hear back.")
                     }
                     .foregroundStyle(.white)
                     .padding()
@@ -100,10 +100,10 @@ struct DashboardFirstRun: View {
                             Text("Due Soon")
                                 .font(.title2)
                                 .fontWeight(.semibold)
-                            Text("\(vm.reminders.count)")
+                            Text("\(vm.dashboardReminders.count)")
                                 .foregroundStyle(.secondary)
                         }
-                        if vm.reminders.isEmpty{
+                        if vm.dashboardReminders.isEmpty{
                             HStack{
                                 Image(systemName: "circle.fill")
                                     .resizable()
@@ -127,8 +127,9 @@ struct DashboardFirstRun: View {
                             )
                         } else{
                             
+                            let dashboardReminders = vm.dashboardReminders
                             VStack(spacing: 0) {
-                                ForEach(Array(vm.reminders.enumerated()), id: \.element.id) { index, reminder in
+                                ForEach(Array(dashboardReminders.enumerated()), id: \.element.id) { index, reminder in
                                     ReminderCard(
                                         title: reminder.title,
                                         company: reminder.company,
@@ -139,7 +140,7 @@ struct DashboardFirstRun: View {
                                     )
                                     .padding(.horizontal)
 
-                                    if index < vm.reminders.count - 1 {
+                                    if index < dashboardReminders.count - 1 {
                                         Divider()
                                     }
                                 }

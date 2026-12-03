@@ -7,7 +7,7 @@ import SwiftUI
 // MARK: - Reminder Item
 
 struct ReminderItem: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let title: String
     let subtitle: String
 }

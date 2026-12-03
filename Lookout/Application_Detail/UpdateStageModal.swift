@@ -13,6 +13,7 @@ struct UpdateStageModal: View {
 
     let vm = ViewModel.shared
 
+    /// the "Add a reminder for this stage" toggle
     @State var addReminder: Bool = false
 
     // Draft values. Nothing is written to the job until Save is tapped,
@@ -39,6 +40,10 @@ struct UpdateStageModal: View {
 
         _roundCount = State(initialValue: rounds)
         _selectedStep = State(initialValue: selected)
+        // the toggle starts on when the current stage already has a reminder
+        if let key = Self.currentStageKey(selected: selected, rounds: rounds, status: current.status) {
+            _addReminder = State(initialValue: model.hasStageReminder(jobID: current.id, key: key))
+        }
         // stages the job already reached but has no date for fall back to when the application was created
         _draftDates = State(initialValue: Self.reconcile(
             current.stageDates,
@@ -73,10 +78,45 @@ struct UpdateStageModal: View {
         }
     }
 
+    /// Stage key for a selected row, used before `self` exists. Closed (and rows past the end) have none.
+    private static func currentStageKey(selected: Int, rounds: Int, status: JobStatus) -> StageKey? {
+        guard status != .closed else { return nil }
+        switch selected {
+        case 2: return .onlineAssessment
+        case 3...(2 + rounds): return .interview(selected - 2)
+        default: return nil
+        }
+    }
+
+    /// The stage the reminder toggle applies to: the selected stage, if it is scheduled (online assessment or an interview).
+    private var selectedScheduledKey: StageKey? {
+        guard let key = stageKey(for: selectedStep), key.isScheduled else { return nil }
+        return key
+    }
+
+    /// The selected stage when it can have a reminder: it is scheduled and has a date.
+    private var reminderKey: StageKey? {
+        guard let key = selectedScheduledKey, draftDates[key] != nil else { return nil }
+        return key
+    }
+
+    /// Caption under the reminder toggle when the selected stage can't have a reminder.
+    private var reminderCaption: String? {
+        if reminderKey != nil { return nil }
+        if selectedScheduledKey != nil { return "Add a date to this stage to set a reminder." }
+        return "The current stage can't have a reminder. Choose an online assessment or interview."
+    }
+
     /// Selects a row and updates the draft dates to match:
     /// stages that were reached get a date if they have none, and "happened" dates for stages not reached are cleared.
     private func select(_ index: Int) {
         selectedStep = index
+        // the toggle shows whether the newly selected stage already has a reminder
+        if let key = stageKey(for: index), key.isScheduled {
+            addReminder = vm.hasStageReminder(jobID: job.id, key: key)
+        } else {
+            addReminder = false
+        }
         draftDates = Self.reconcile(
             draftDates,
             selected: index,
@@ -160,6 +200,15 @@ struct UpdateStageModal: View {
 
     private func commit() {
         vm.setStage(jobID: job.id, stepIndex: selectedStep, rounds: roundCount, dates: draftDates)
+
+        // the reminder uses the stage's date and time, and follows it if the date changes later
+        if let key = reminderKey {
+            if addReminder {
+                vm.setStageReminder(jobID: job.id, key: key)
+            } else {
+                vm.removeStageReminder(jobID: job.id, key: key)
+            }
+        }
         dismiss()
     }
 
@@ -386,10 +435,21 @@ struct UpdateStageModal: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Toggle(isOn: $addReminder) {
-                Text("Add a reminder for this stage")
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(isOn: Binding(
+                    get: { reminderKey != nil && addReminder },
+                    set: { addReminder = $0 })) {
+                    Text("Add a reminder for this stage")
+                }
+                .tint(.primary)
+                .disabled(reminderKey == nil)
+
+                if let reminderCaption {
+                    Text(reminderCaption)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .tint(.primary)
 
             Spacer()
 

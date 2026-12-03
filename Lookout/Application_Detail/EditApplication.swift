@@ -69,7 +69,8 @@ struct EditApplication: View {
         vm.jobs[index].role = roleText
         vm.jobs[index].link = linkText
         vm.jobs[index].description = descriptionText
-        vm.jobs[index].deadline = deadline
+        // also moves (or removes) the deadline reminder
+        vm.updateDeadline(jobID: id, deadline: deadline)
         
         // source
         if sourceSelection == otherSourceLabel {

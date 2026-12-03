@@ -127,10 +127,11 @@ struct ApplicationDetailPage: View {
                 
                 // MARK: - Reminders
                 DetailSection {
-                    ReminderDetails(reminders: [
-                        .init(title: "Prepare for interview", subtitle: "Wed, Oct 15 • 6:00 PM • 1 day before"),
-                        .init(title: "Interview 2 with hiring manager", subtitle: "Thu, Oct 16 • 2:00 PM • 1 hour before")
-                    ]){
+                    // every reminder for this job, including ones that are long overdue
+                    ReminderDetails(reminders: job.reminders
+                        .sorted { $0.date < $1.date }
+                        .map { ReminderItem(id: $0.id, title: $0.title, subtitle: $0.detailSubtitle) }
+                    ){
                         showReminderModal = true
                     }
                 }
@@ -214,7 +215,7 @@ struct ApplicationDetailPage: View {
                     .presentationDetents([.large])
             }
             .sheet(isPresented: $showReminderModal) {
-                ReminderModal()
+                ReminderModal(jobID: id)
                     .presentationDetents([.large])
             }
         }

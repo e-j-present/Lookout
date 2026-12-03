@@ -10,28 +10,31 @@ import SwiftUI
 struct ReminderModal: View {
     @Environment(\.dismiss) private var dismiss
     
-    /// how long before the reminder's date and time the user wants to be notified
-    private enum NotifyOption: CaseIterable {
-        case atTime, hourBefore, dayBefore
-        
-        var label: String {
-            switch self {
-            case .atTime: return "At time"
-            case .hourBefore: return "1 hour before"
-            case .dayBefore: return "1 day before"
-            }
-        }
-    }
+    /// the job the new reminder is added to
+    let jobID: UUID
+    
+    let vm = ViewModel.shared
     
     private let presets = ["Take online assessment", "Prepare for interview", "Follow up", "Application deadline"]
     
     @State private var title: String = ""
     @State private var date = Date()
     @State private var time = Date()
-    @State private var notify: NotifyOption = .dayBefore
+    @State private var notify: ReminderNotifyOption = .dayBefore
     
     @State private var showDatePicker = false
     @State private var showTimePicker = false
+    
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    
+    /// the chosen date combined with the chosen time of day
+    private var dueDate: Date {
+        let calendar = Calendar.current
+        let parts = calendar.dateComponents([.hour, .minute], from: time)
+        return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: date) ?? date
+    }
     
     /// a tappable box that shows the current value of the date or time
     private func pickerBox(text: String, isPresented: Binding<Bool>) -> some View {
@@ -131,7 +134,7 @@ struct ReminderModal: View {
                 Text("Notify me")
                 
                 FlowLayout{
-                    ForEach(NotifyOption.allCases, id: \.self){ option in
+                    ForEach(ReminderNotifyOption.allCases, id: \.self){ option in
                         Chip(text: option.label, chipType: notify == option ? .black : .white){
                             notify = option
                         }
@@ -142,10 +145,12 @@ struct ReminderModal: View {
 
             Spacer()
 
-            // TODO: actually create the reminder. For now this only closes the screen.
             CButton(text: "Save reminder", buttonType: .black, fullWidth: true) {
+                vm.addReminder(jobID: jobID, title: trimmedTitle, date: dueDate, notify: notify)
                 dismiss()
             }
+            .disabled(trimmedTitle.isEmpty)
+            .opacity(trimmedTitle.isEmpty ? 0.5 : 1)
 
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -154,5 +159,5 @@ struct ReminderModal: View {
 }
 
 #Preview {
-    ReminderModal()
+    ReminderModal(jobID: UUID())
 }
