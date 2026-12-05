@@ -4,14 +4,6 @@
 //
 import SwiftUI
 
-// MARK: - Reminder Item
-
-struct ReminderItem: Identifiable {
-    var id = UUID()
-    let title: String
-    let subtitle: String
-}
-
 // MARK: - Reminder Details
 
 struct ReminderDetails: View {

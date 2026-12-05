@@ -6,28 +6,6 @@
 
 import SwiftUI
 
-struct DetailSection<Content: View>: View{
-    
-    let content: Content
-    
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-    
-    var body: some View{
-        ZStack{
-            content
-        }
-        .frame(maxWidth: .infinity)
-        .padding()
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(.gray, lineWidth: 1)
-        )
-        
-    }
-}
-
 struct ApplicationDetailPage: View {
     
     let id: UUID
@@ -222,7 +200,7 @@ struct ApplicationDetailPage: View {
                     .presentationDetents([.large])
             }
             .sheet(isPresented: $showMateralsModal) {
-                MatieralsModal(materials: jobBinding.materials)
+                MaterialsModal(materials: jobBinding.materials)
                     .presentationDetents([.large])
             }
             .sheet(isPresented: $showReminderModal) {

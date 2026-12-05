@@ -1,5 +1,5 @@
 //
-//  MatieralsModal.swift
+//  MaterialsModal.swift
 //  Lookout
 //
 //  Created by Ethan Present on 12/2/26.
@@ -7,7 +7,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct MatieralsModal: View {
+struct MaterialsModal: View {
     @Environment(\.dismiss) private var dismiss
 
     /// the materials attached to the job (at most one resume and one cover letter)
@@ -193,5 +193,5 @@ struct MatieralsModal: View {
 
 
 #Preview{
-    MatieralsModal(materials: .constant([.init(title: "Resume", type: .resume, date: Date())]))
+    MaterialsModal(materials: .constant([.init(title: "Resume", type: .resume, date: Date())]))
 }

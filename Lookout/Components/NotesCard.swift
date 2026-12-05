@@ -4,15 +4,6 @@
 //
 import SwiftUI
 
-// MARK: - Note Item
-
-struct NoteItem: Identifiable {
-    var id: UUID = UUID()
-    let tag: String
-    let date: String
-    let notes: String
-}
-
 // MARK: - Notes Card
 
 struct NotesCard: View {

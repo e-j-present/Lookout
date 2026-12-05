@@ -354,14 +354,6 @@ private enum ProfileSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
-enum SearchStage: String, CaseIterable, Identifiable {
-    case justStarting = "Just starting"
-    case alreadyApplying = "Already applying"
-    case interviewing = "Interviewing"
-
-    var id: String { rawValue }
-}
-
 private enum ReminderLeadTime: String, CaseIterable, Identifiable {
     case sameDay = "Same day"
     case oneDay = "1 day before"

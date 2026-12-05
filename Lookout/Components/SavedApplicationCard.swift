@@ -4,11 +4,6 @@
 //
 import SwiftUI
 
-enum SavedApplicationCardAction{
-    case cardTapped
-    case favoriteToggled(isFavorite: Bool)
-}
-
 /// Card used for applications throughout the dashboard.
 struct SavedApplicationCard: View {
     /// The role that the user is applying to. This is the main title
