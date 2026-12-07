@@ -4,6 +4,15 @@
 //
 import SwiftUI
 
+// MARK: - Note Item
+// add a note to a job application
+struct NoteItem: Identifiable {
+    var id: UUID = UUID()
+    let tag: String
+    let date: String
+    let notes: String
+}
+
 // MARK: - Notes Card
 
 struct NotesCard: View {

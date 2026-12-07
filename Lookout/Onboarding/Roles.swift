@@ -35,6 +35,7 @@ struct Roles: View {
                 
                 SearchBar(text: $text, icon: "magnifyingglass", placeholder: "Search roles")
                     .padding()
+                // Let users choose more than one role
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Chip(text: "Product Manager", chipType: manager ? .black : .white) {

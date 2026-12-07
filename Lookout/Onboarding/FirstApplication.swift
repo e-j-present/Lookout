@@ -12,6 +12,7 @@ struct FirstApplication: View {
 
     var body: some View {
         VStack {
+            // Show progress through the onboarding flow
             PageBar(currentPage: 4, totalPages: 4, showBack: true) {
                 vm.pop()
             }

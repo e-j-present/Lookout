@@ -7,9 +7,11 @@
 
 import SwiftUI
 
+// shows on the dashboard
 struct DetailsTitleCard: View {
     
     let jobRole: String
+    // also used to get company logo
     let company: String
     let source: JobSource
     let status: JobStatus
@@ -30,6 +32,7 @@ struct DetailsTitleCard: View {
                         
                         Button{
                             isFavorite.toggle()
+                            // if favorited or not
                         } label: {
                             Image(systemName: isFavorite ? "star.fill" : "star")
                                 .font(.title3)
@@ -58,6 +61,7 @@ struct DetailsTitleCard: View {
                 Spacer()
             }
             
+            // link left-aligned
             HStack{
                 Text("linkedin.com/jobs/view/402188284")
                 Spacer()

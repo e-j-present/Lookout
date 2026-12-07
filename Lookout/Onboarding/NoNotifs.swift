@@ -43,6 +43,7 @@ struct NoNotifs: View {
             }
             .padding(.leading, 50)
             Spacer()
+            // Continue after deciding how to handle notifications
             CButton(text: "Open Settings", buttonType: .black, fullWidth: true, cornerRadius: 8){
                 vm.push(.firstApplication)
             }
