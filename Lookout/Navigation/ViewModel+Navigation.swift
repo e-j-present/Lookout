@@ -48,4 +48,17 @@ extension ViewModel {
     func setRoot(_ screen: Screen) {
         path = [screen]
     }
+
+    // Removes every screen on the stack that shows the given job (its detail and edit screens),
+    // so the user lands back on whatever was below them. Use this when the job is deleted.
+    func removeScreens(forJob id: UUID) {
+        path.removeAll { screen in
+            switch screen {
+            case .applicationDetail(let jobID), .editApplication(let jobID):
+                return jobID == id
+            default:
+                return false
+            }
+        }
+    }
 }
