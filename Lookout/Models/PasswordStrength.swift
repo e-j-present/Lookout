@@ -4,6 +4,7 @@
 //
 import SwiftUI
 
+// Used when signing up for an account to get the password strength.
 enum PasswordStrength: Int {
     case weak = 1
     case medium = 2
