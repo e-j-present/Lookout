@@ -14,6 +14,7 @@ struct SubmitFirst: View {
     @State private var isLoading: Bool = true
 
     var body: some View {
+        // Show a loading state while the posting details are gathered
         Group {
             if isLoading {
                 GatheringInfoView {

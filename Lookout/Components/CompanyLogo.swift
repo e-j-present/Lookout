@@ -8,7 +8,8 @@ import SwiftUI
 
 struct CompanyLogo: View {
     let company: String
-
+    
+    // the companies we get logos from 
     private static let companyDomains = [
         "apple": "apple.com",
         "google": "google.com",

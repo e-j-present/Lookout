@@ -3,6 +3,8 @@
 //  Lookout
 //
 import SwiftUI
+
+// card used on the dashboard to show specific details of a job
 struct DetailsCard: View {
     struct Detail: Identifiable {
         let id = UUID()
