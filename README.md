@@ -1,6 +1,81 @@
 # Lookout
 *For best results, we ran the app on the iPhone 17 Pro.*
 
+## Final: 
+
+### New screens added:
+- Application Details Page
+	- Clicking on an application card on the main screen takes you to this screen
+	- View additional information: 
+		- Previous stage, current stage, and future stages
+		- Reminders for the specific job
+		- Job details: 
+		  	- Source, date applied, application deadline, date added
+		- Job description 
+		- Job materials
+		- Notes 
+- Application Detail Edit Screens: 
+	- Edit main application
+		- Edit company, role, link for job positing, source, date applied, deadline, and job description
+		- Delete application 
+	- Update stage
+		- Update the current stage
+		- Can set reminders for some stages and add as many interviews as needed
+- Reminders
+	- Create a new reminder
+- Job materials
+	- Upload material for this specific job positing
+	- The app keep tracks of all materials added, you just need to select the specific material
+- Job notes
+	- Add notes for the specific job
+- Reminders See All Page
+	- List of all reminders
+- Profile
+	- Clicking on the Profile icon at the bottom of the screen takes you here. 
+	- This page allows you to edit various settings that you chose during onboarding, including Reminders, reminder time, the app’s accent color, changing your password, and your email address. 
+	- Clicking under the search preferences section will bring up a new page. This allows you to change the roles you are searching for along with your graduation date and offer deadline.
+	- If you scroll to the bottom, you can choose to logout, which takes you to the first screen of the app.
+
+### Modified Pages
+- Moved search and fitler button closer to applications
+	- Users complained that the original position of the search and filter button was inconvenient
+		- If they were scrolling through their applications, and then wanted to search for a job, they would have to scroll all the way back up
+	- Search and filter are not directly above the first application and are pinned to the top of the screen when scroll past them
+- Chips and analytical squares on the dashboard are clickable for quick filters
+- Reminders on the dashboard only shows 10 reminders
+	- Reminders are sorted by earliest due date first
+	- Keeps reminders due at or after the start of yesturday 
+		- Any reminder due the day before yesturday or earlier is hidden (click view all to see those reminders)
+### New Features
+- Certain companies will now display their logo on the dashboard. This lets users more easily find an application, especially if there are a lot.
+- You can select different accent colors in the user’s profile page. The default is black, but it allows you to select any color from a color wheel or from a list of defaults.
+- When updating the stage of a job, if you were rejected or withdrew from the application, you can change the status to closed
+	- Kind of like archiving the job
+	- Adds a closed stage to the timeline 
+	- Closed jobs will not appear on the dashboard list unless you specifically search for them using the closed filter
+- Delete application in application details page -> edit -> delete application 
+	- This will permanently remove the application; there is no going back. 
+
+### New Components
+- DetailsTitleCard
+	- The first card on the application details page
+	- Shows company, role, source, stage
+- NotesCard
+	- Component used in the notes section of the application detail page. 
+	- Click add to add a note, and it will be rendered 
+- ProgressTimeline
+	- Timeline component used in the application details page under the stage section
+	- Renders the timeline
+		- Shows past, current, and future stages
+	- Can take a variable amount of points
+		- If there are to many points, the horizontal scroll view is enabled
+- ReminderDetails
+	- Displays the reminders you have entered while also giving you the option to enter new ones
+- CompanyLogo
+	- Used to show company logos in a square shape. If no logo is available, it defaults to showing the first letter of the name
+
+
+
 ## Beta: 
 ### New components we added:
 The following components will be used for the Application Detail Page
