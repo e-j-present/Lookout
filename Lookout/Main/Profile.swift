@@ -2,7 +2,6 @@
 //  Profile.swift
 //  Lookout
 //
-
 import SwiftUI
 
 struct Profile: View {

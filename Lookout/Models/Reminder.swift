@@ -2,10 +2,7 @@
 //  Reminder.swift
 //  Lookout
 //
-
 import Foundation
-
-// MARK: - Reminder Struct
 
 /// How long before a reminder's date and time the user wants to be notified.
 /// (Notifications aren't wired yet; this is only stored on the reminder.)

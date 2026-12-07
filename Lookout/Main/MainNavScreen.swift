@@ -63,7 +63,6 @@ struct MainNavScreen: View {
                                 vm.clearJobList()
                             }
                     )
-                    // TODO: Remove tap gesture and add as regular button action. This is only here for the demo
                     .simultaneousGesture(
                         TapGesture()
                             .onEnded{ _ in

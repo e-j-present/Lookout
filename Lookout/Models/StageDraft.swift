@@ -2,12 +2,10 @@
 //  StageDraft.swift
 //  Lookout
 //
-
 import Foundation
 
 /// The values on the update stage screen. Nothing is written to the job until Save,
 /// so closing the screen discards the draft.
-///
 /// Row layout: 0 Saved, 1 Applied, 2 OA, 3...(2+rounds) Interview(s), (3+rounds) Offer, (4+rounds) Closed
 struct StageDraft {
     /// index of the selected row

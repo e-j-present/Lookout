@@ -2,7 +2,6 @@
 //  JobStatus.swift
 //  Lookout
 //
-
 import Foundation
 
 enum JobStatus: String, CaseIterable, Hashable{

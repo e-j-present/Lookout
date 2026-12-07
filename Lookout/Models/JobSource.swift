@@ -2,7 +2,6 @@
 //  JobSource.swift
 //  Lookout
 //
-
 import Foundation
 
 enum JobSource: CaseIterable, Hashable{

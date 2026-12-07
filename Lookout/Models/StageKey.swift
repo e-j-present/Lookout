@@ -2,7 +2,6 @@
 //  StageKey.swift
 //  Lookout
 //
-
 import Foundation
 
 /// Identifies one stage of a job. Interviews are keyed by round (1-based).

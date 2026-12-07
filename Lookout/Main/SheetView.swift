@@ -2,7 +2,6 @@
 //  SheetView.swift
 //  Lookout
 //
-
 import SwiftUI
 
 struct SheetView: View{

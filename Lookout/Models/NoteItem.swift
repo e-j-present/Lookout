@@ -2,7 +2,6 @@
 //  NoteItem.swift
 //  Lookout
 //
-
 import Foundation
 
 struct NoteItem: Identifiable {

@@ -2,10 +2,8 @@
 //  Job.swift
 //  Lookout
 //
-
 import Foundation
 
-// MARK: - Job
 // store job related info
 struct Job: Identifiable{
     var role: String

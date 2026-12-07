@@ -2,7 +2,6 @@
 //  SearchStage.swift
 //  Lookout
 //
-
 import Foundation
 
 enum SearchStage: String, CaseIterable, Identifiable {

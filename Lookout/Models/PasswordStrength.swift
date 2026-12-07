@@ -2,7 +2,6 @@
 //  PasswordStrength.swift
 //  Lookout
 //
-
 import SwiftUI
 
 enum PasswordStrength: Int {

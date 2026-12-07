@@ -2,10 +2,8 @@
 //  Material.swift
 //  Lookout
 //
-
 import Foundation
 
-// MARK: - Uploadable Material Struct
 enum MaterialType: String{
     case resume = "Resume"
     case coverLetter = "Cover letter"

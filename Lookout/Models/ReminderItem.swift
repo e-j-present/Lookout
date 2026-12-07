@@ -2,7 +2,6 @@
 //  ReminderItem.swift
 //  Lookout
 //
-
 import Foundation
 
 struct ReminderItem: Identifiable {

@@ -2,7 +2,6 @@
 //  ApplicationDraft.swift
 //  Lookout
 //
-
 import Foundation
 
 /// The values on the edit application screen. The screen fills one of these in as the user types

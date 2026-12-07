@@ -2,7 +2,6 @@
 //  TimelineStep.swift
 //  Lookout
 //
-
 import Foundation
 
 struct TimelineStep {

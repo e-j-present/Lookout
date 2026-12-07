@@ -2,10 +2,8 @@
 //  NoteType.swift
 //  Lookout
 //
-
 import Foundation
 
-// MARK: - Note Type
 enum NoteType: String, CaseIterable, Hashable{
     case recruiter
     case referral

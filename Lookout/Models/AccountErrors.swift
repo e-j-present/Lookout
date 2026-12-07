@@ -2,10 +2,8 @@
 //  AccountErrors.swift
 //  Lookout
 //
-
 import Foundation
 
-// MARK: - Create Account Enum Errors
 /// One of the fields below is missing information
 enum EmptyAccountInfo{
     case name

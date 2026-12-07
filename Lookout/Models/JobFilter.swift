@@ -2,7 +2,6 @@
 //  JobFilter.swift
 //  Lookout
 //
-
 import Foundation
 
 enum JobFilter: Hashable{
