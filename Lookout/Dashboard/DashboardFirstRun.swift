@@ -24,11 +24,9 @@ struct DashboardFirstRun: View {
         }
         return "User"
     }
-    var savedCount = ViewModel.shared.jobs.filter{$0.status == .saved}.count
-    var appliedCount = ViewModel.shared.jobs.filter{$0.status == .applied}.count
-    var onlineAssessmentCount = ViewModel.shared.jobs.filter{$0.status == .onlineAssessment}.count
-    var interviewingCount = ViewModel.shared.jobs.filter{$0.status == .interviewing}.count
-    var offerCount = ViewModel.shared.jobs.filter{$0.status == .offer}.count
+    var appliedCount: Int { vm.count(with: .applied) }
+    var interviewingCount: Int { vm.count(with: .interviewing) }
+    var offerCount: Int { vm.count(with: .offer) }
     
     var body: some View {
         ScrollView(.vertical) {
@@ -170,7 +168,7 @@ struct DashboardFirstRun: View {
                 // MARK: - Applications
                 VStack(alignment: .leading) {
                     if showApplicationHeading{
-                        ApplicationCardTitle(savedCount: savedCount, appliedCount: appliedCount, onlineAssessmentCount: onlineAssessmentCount, interviewingCount: interviewingCount, offerCount: offerCount)
+                        ApplicationCardTitle()
                     } else{
                         FilterCardTitle()
                     }

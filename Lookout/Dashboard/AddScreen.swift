@@ -16,6 +16,13 @@ struct AddScreen: View {
     @State private var isOn = false
     private let hasError: Bool
     private let showTop: Bool
+
+    // company and role are required, and a deadline reminder needs a deadline
+    private var canSave: Bool {
+        let hasCompany = !companyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasRole = !roleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return hasCompany && hasRole && !(isOn && deadline == nil)
+    }
     
     init(
         roleText: String = "",
@@ -124,9 +131,8 @@ struct AddScreen: View {
                         remindBeforeDeadline: isOn)
                     vm.pop()
                 }
-                // a deadline reminder needs a deadline
-                .disabled(isOn && deadline == nil)
-                .opacity(isOn && deadline == nil ? 0.5 : 1)
+                .disabled(!canSave)
+                .opacity(canSave ? 1 : 0.5)
                 Spacer()
             }
         }

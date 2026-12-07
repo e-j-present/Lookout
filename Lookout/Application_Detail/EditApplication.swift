@@ -28,6 +28,7 @@ struct EditApplication: View {
     
     @State private var showAppliedPicker = false
     @State private var showDeadlinePicker = false
+    @State private var showDeleteConfirmation = false
     
     // state starting values depend on the job lookup
     init(id: UUID) {
@@ -161,8 +162,17 @@ struct EditApplication: View {
             .scrollBounceBehavior(.basedOnSize)
             
             CButton(text: "Delete application", buttonType: .destructive, fullWidth: true) {
-                // TODO: Delete Application
+                showDeleteConfirmation = true
             }
+        }
+        .alert("Delete this application?", isPresented: $showDeleteConfirmation) {
+            Button("Delete", role: .destructive) {
+                // also takes this screen and the detail page off the navigation stack
+                vm.deleteJob(id: id)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will permanently delete the application, including its notes, reminders and materials. This action cannot be undone.")
         }
         .navigationBarBackButtonHidden(true)
         .navigationTitle("Edit application")

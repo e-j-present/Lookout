@@ -9,11 +9,11 @@ struct ApplicationCardTitle: View {
     
     let vm = ViewModel.shared
     
-    @State var savedCount: Int
-    @State var appliedCount: Int
-    @State var onlineAssessmentCount: Int
-    @State var interviewingCount: Int
-    @State var offerCount: Int
+    private var savedCount: Int { vm.count(with: .saved) }
+    private var appliedCount: Int { vm.count(with: .applied) }
+    private var onlineAssessmentCount: Int { vm.count(with: .onlineAssessment) }
+    private var interviewingCount: Int { vm.count(with: .interviewing) }
+    private var offerCount: Int { vm.count(with: .offer) }
     
     var body: some View {
         HStack{
