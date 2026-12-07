@@ -2,17 +2,13 @@
 //  ReminderModal.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
-//
-
 import SwiftUI
-
 struct ReminderModal: View {
     @Environment(\.dismiss) private var dismiss
     
-    /// the job the reminder belongs to
+    // the job the reminder belongs to
     let jobID: UUID
-    /// the reminder being edited. nil when creating a new one
+    // the reminder being edited. nil when creating a new one
     let existing: Reminder?
     
     let vm = ViewModel.shared
@@ -28,7 +24,7 @@ struct ReminderModal: View {
     @State private var showTimePicker = false
     @State private var showDeleteConfirmation = false
     
-    /// Pass `reminder` to edit (or delete) an existing reminder, leave it out to create a new one.
+    // Pass reminder to edit (or delete) an existing reminder, leave it out to create a new one.
     init(jobID: UUID, reminder: Reminder? = nil) {
         self.jobID = jobID
         self.existing = reminder
@@ -42,28 +38,11 @@ struct ReminderModal: View {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     
-    /// the chosen date combined with the chosen time of day
+    // the chosen date combined with the chosen time of day
     private var dueDate: Date {
         let calendar = Calendar.current
         let parts = calendar.dateComponents([.hour, .minute], from: time)
         return calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: date) ?? date
-    }
-    
-    /// a tappable box that shows the current value of the date or time
-    private func pickerBox(text: String, isPresented: Binding<Bool>) -> some View {
-        Button {
-            isPresented.wrappedValue = true
-        } label: {
-            Text(text)
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(.tertiary, lineWidth: 1)
-                }
-        }
-        .buttonStyle(.plain)
     }
     
     var body: some View {
@@ -85,7 +64,7 @@ struct ReminderModal: View {
                 .tint(.primary)
             }
             
-            // what
+            // reminder title
             VStack(alignment: .leading, spacing: 8){
                 Text("What")
                 
@@ -113,25 +92,24 @@ struct ReminderModal: View {
                 VStack(alignment: .leading, spacing: 8){
                     Text("Date")
                     
-                    pickerBox(
-                        text: date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()),
-                        isPresented: $showDatePicker)
+                    DateBox(
+                        text: date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+                    ) {
+                        showDatePicker = true
+                    }
                     .popover(isPresented: $showDatePicker) {
-                        DatePicker("", selection: $date, displayedComponents: [.date])
-                            .datePickerStyle(.graphical)
-                            .labelsHidden()
-                            .padding()
-                            .frame(width: 340)
-                            .presentationCompactAdaptation(.popover)
+                        DatePickerPopover(selection: $date)
                     }
                 }
                 
                 VStack(alignment: .leading, spacing: 8){
                     Text("Time")
                     
-                    pickerBox(
-                        text: time.formatted(date: .omitted, time: .shortened),
-                        isPresented: $showTimePicker)
+                    DateBox(
+                        text: time.formatted(date: .omitted, time: .shortened)
+                    ) {
+                        showTimePicker = true
+                    }
                     .popover(isPresented: $showTimePicker) {
                         DatePicker("", selection: $time, displayedComponents: [.hourAndMinute])
                             .datePickerStyle(.wheel)

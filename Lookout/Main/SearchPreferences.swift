@@ -2,7 +2,6 @@
 //  SearchPreferences.swift
 //  Lookout
 //
-
 import SwiftUI
 
 struct SearchPreferences: View {

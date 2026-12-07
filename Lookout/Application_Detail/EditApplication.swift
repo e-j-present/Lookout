@@ -2,23 +2,17 @@
 //  EditApplication.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
-//
-
 import SwiftUI
-
 struct EditApplication: View {
-    
-    /// id of the job being edited. The job is looked up in the view model when saving.
+    // id of the job being edited.
     let id: UUID
-    
     let vm = ViewModel.shared
     
-    /// "Other" in the source dropdown. Choosing it shows a text field to name the source.
+    // "Other" in the source dropdown. Choosing it shows a text field to name the source.
     private let otherSourceLabel = JobSource.other(nil).label
     private var sourceOptions: [String] { JobSource.allCases.map(\.label) }
     
-    /// false when the job hasn't been applied to yet (still "Saved"), so there is no applied date to edit
+    // false when the job hasn't been applied to yet (still "Saved"), so there is no applied date to edit
     private let canEditAppliedDate: Bool
     
     // Draft values copied from the job when the screen opens.
@@ -35,6 +29,7 @@ struct EditApplication: View {
     @State private var showAppliedPicker = false
     @State private var showDeadlinePicker = false
     
+    // state starting values depend on the job lookup
     init(id: UUID) {
         self.id = id
         
@@ -60,53 +55,18 @@ struct EditApplication: View {
     }
     
     private func save() {
-        guard let index = vm.jobs.firstIndex(where: { $0.id == id }) else {
-            vm.pop()
-            return
-        }
-        
-        vm.jobs[index].company = companyText
-        vm.jobs[index].role = roleText
-        vm.jobs[index].link = linkText
-        vm.jobs[index].description = descriptionText
-        // also moves (or removes) the deadline reminder
-        vm.updateDeadline(jobID: id, deadline: deadline)
-        
-        // source
-        if sourceSelection == otherSourceLabel {
-            let name = otherSourceText.trimmingCharacters(in: .whitespaces)
-            vm.jobs[index].source = name.isEmpty ? .other(nil) : JobSource.stringToJobSource(name)
-        } else if let selection = sourceSelection,
-                  let source = JobSource.allCases.first(where: { $0.label == selection }) {
-            vm.jobs[index].source = source
-        }
-        
-        // applied date. Like in the update stage screen, an applied date earlier than the saved date moves the saved date back.
-        if canEditAppliedDate {
-            vm.jobs[index].appliedDate = appliedDate
-            let saved = vm.jobs[index].stageDates[.saved] ?? vm.jobs[index].createdAt
-            if appliedDate < saved {
-                vm.jobs[index].stageDates[.saved] = appliedDate
-            }
-        }
-        
+        let draft = ApplicationDraft(
+            company: companyText,
+            role: roleText,
+            link: linkText,
+            description: descriptionText,
+            deadline: deadline,
+            sourceSelection: sourceSelection,
+            otherSourceName: otherSourceText,
+            appliedDate: canEditAppliedDate ? appliedDate : nil)
+
+        vm.updateApplication(jobID: id, draft: draft)
         vm.pop()
-    }
-    
-    /// a tappable box that shows the current value of a date
-    private func dateBox(text: String, isPlaceholder: Bool = false, isEnabled: Bool = true, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(text)
-                .foregroundStyle(isPlaceholder || !isEnabled ? .secondary : .primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(.tertiary, lineWidth: 1)
-                }
-        }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
     }
     
     var body: some View {
@@ -142,7 +102,7 @@ struct EditApplication: View {
                         VStack(alignment: .leading) {
                             Text("Date applied")
                             
-                            dateBox(
+                            DateBox(
                                 text: canEditAppliedDate
                                     ? appliedDate.formatted(.dateTime.month(.abbreviated).day())
                                     : "Not applied yet",
@@ -152,23 +112,14 @@ struct EditApplication: View {
                             }
                             .popover(isPresented: $showAppliedPicker) {
                                 // an application can't have been sent in the future
-                                DatePicker(
-                                    "",
-                                    selection: $appliedDate,
-                                    in: Date.distantPast...Date(),
-                                    displayedComponents: [.date])
-                                .datePickerStyle(.graphical)
-                                .labelsHidden()
-                                .padding()
-                                .frame(width: 340)
-                                .presentationCompactAdaptation(.popover)
+                                DatePickerPopover(selection: $appliedDate, range: Date.distantPast...Date())
                             }
                         }
                         
                         VStack(alignment: .leading) {
                             Text("Deadline")
                             
-                            dateBox(
+                            DateBox(
                                 text: deadline?.formatted(.dateTime.month(.abbreviated).day()) ?? "Add deadline",
                                 isPlaceholder: deadline == nil
                             ) {
@@ -176,25 +127,16 @@ struct EditApplication: View {
                                 showDeadlinePicker = true
                             }
                             .popover(isPresented: $showDeadlinePicker) {
-                                VStack(spacing: 8) {
-                                    DatePicker(
-                                        "",
-                                        selection: Binding(
-                                            get: { deadline ?? Date() },
-                                            set: { deadline = $0 }),
-                                        displayedComponents: [.date])
-                                    .datePickerStyle(.graphical)
-                                    .labelsHidden()
-                                    
-                                    // the deadline is optional
-                                    Button("Remove deadline", role: .destructive) {
+                                // the deadline is optional
+                                DatePickerPopover(
+                                    selection: Binding(
+                                        get: { deadline ?? Date() },
+                                        set: { deadline = $0 }),
+                                    removeTitle: "Remove deadline",
+                                    onRemove: {
                                         deadline = nil
                                         showDeadlinePicker = false
-                                    }
-                                }
-                                .padding()
-                                .frame(width: 340)
-                                .presentationCompactAdaptation(.popover)
+                                    })
                             }
                         }
                     }
@@ -219,10 +161,8 @@ struct EditApplication: View {
             .scrollBounceBehavior(.basedOnSize)
             
             CButton(text: "Delete application", buttonType: .destructive, fullWidth: true) {
-                
+                // TODO: Delete Application
             }
-            
-            
         }
         .navigationBarBackButtonHidden(true)
         .navigationTitle("Edit application")

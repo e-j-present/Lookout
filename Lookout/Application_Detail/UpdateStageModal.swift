@@ -2,10 +2,7 @@
 //  UpdateStageModal.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
-//
 import SwiftUI
-
 struct UpdateStageModal: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -13,18 +10,13 @@ struct UpdateStageModal: View {
 
     let vm = ViewModel.shared
 
-    /// the "Add a reminder for this stage" toggle
+    // the "Add a reminder for this stage" toggle
     @State var addReminder: Bool = false
 
-    // Draft values. Nothing is written to the job until Save is tapped,
-    // so closing with the X or swiping the sheet away discards them.
-    /// index of the selected row (see the row layout below; closed is one past the last timeline step)
-    @State private var selectedStep: Int
-    /// number of interview rounds in the draft
-    @State private var roundCount: Int
-    /// draft dates for each stage
-    @State private var draftDates: [StageKey: Date]
-    /// the stage whose date picker is currently open
+    // Draft values (selected row, interview rounds and stage dates). Nothing is written to the job
+    // until Save is tapped, so closing with the X or swiping the sheet away discards them.
+    @State private var draft: StageDraft
+    // the stage whose date picker is currently open
     @State private var editingKey: StageKey? = nil
     @State private var showCloseConfirmation = false
 
@@ -38,160 +30,46 @@ struct UpdateStageModal: View {
             ? 4 + rounds
             : model.currentStepIndex(for: current)
 
-        _roundCount = State(initialValue: rounds)
-        _selectedStep = State(initialValue: selected)
+        let draft = StageDraft(
+            createdAt: current.createdAt,
+            stageDates: current.stageDates,
+            rounds: rounds,
+            selectedStep: selected)
+        _draft = State(initialValue: draft)
+
         // the toggle starts on when the current stage already has a reminder
-        if let key = Self.currentStageKey(selected: selected, rounds: rounds, status: current.status) {
+        if let key = draft.stageKey(for: selected), key.isScheduled {
             _addReminder = State(initialValue: model.hasStageReminder(jobID: current.id, key: key))
         }
-        // stages the job already reached but has no date for fall back to when the application was created
-        _draftDates = State(initialValue: Self.reconcile(
-            current.stageDates,
-            selected: selected,
-            rounds: rounds,
-            defaultDate: current.createdAt,
-            createdAt: current.createdAt))
     }
-
-    // MARK: - Draft helpers
-    // Row layout: 0 Saved, 1 Applied, 2 OA, 3...(2+rounds) Interview(s), (3+rounds) Offer, (4+rounds) Closed
-    private var offerIndex: Int { 3 + roundCount }
-    private var closedIndex: Int { 4 + roundCount }
-    private var lastInterviewIndex: Int { 2 + roundCount }
-
-    private func isCompleted(_ index: Int) -> Bool {
-        // a closed application never reached the offer stage
-        if selectedStep == closedIndex && index == offerIndex { return false }
-        return index < selectedStep
-    }
-
-    /// The stage key for a row, or nil for rows without one.
-    private func stageKey(for index: Int) -> StageKey? {
-        switch index {
-        case 0: return .saved
-        case 1: return .applied
-        case 2: return .onlineAssessment
-        case 3...lastInterviewIndex: return .interview(index - 2)
-        case offerIndex: return .offer
-        case closedIndex: return .closed
-        default: return nil
-        }
-    }
-
-    /// Stage key for a selected row, used before `self` exists. Closed (and rows past the end) have none.
-    private static func currentStageKey(selected: Int, rounds: Int, status: JobStatus) -> StageKey? {
-        guard status != .closed else { return nil }
-        switch selected {
-        case 2: return .onlineAssessment
-        case 3...(2 + rounds): return .interview(selected - 2)
-        default: return nil
-        }
-    }
-
-    /// The stage the reminder toggle applies to: the selected stage, if it is scheduled (online assessment or an interview).
-    private var selectedScheduledKey: StageKey? {
-        guard let key = stageKey(for: selectedStep), key.isScheduled else { return nil }
-        return key
-    }
-
-    /// The selected stage when it can have a reminder: it is scheduled and has a date.
-    private var reminderKey: StageKey? {
-        guard let key = selectedScheduledKey, draftDates[key] != nil else { return nil }
-        return key
-    }
-
-    /// Caption under the reminder toggle when the selected stage can't have a reminder.
-    private var reminderCaption: String? {
-        if reminderKey != nil { return nil }
-        if selectedScheduledKey != nil { return "Add a date to this stage to set a reminder." }
-        return "The current stage can't have a reminder. Choose an online assessment or interview."
-    }
-
-    /// Selects a row and updates the draft dates to match:
-    /// stages that were reached get a date if they have none, and "happened" dates for stages not reached are cleared.
-    private func select(_ index: Int) {
-        selectedStep = index
-        // the toggle shows whether the newly selected stage already has a reminder
-        if let key = stageKey(for: index), key.isScheduled {
+    
+    // The toggle shows whether the newly selected stage already has a reminder.
+    private func syncReminderToggle() {
+        if let key = draft.stageKey(for: draft.selectedStep), key.isScheduled {
             addReminder = vm.hasStageReminder(jobID: job.id, key: key)
         } else {
             addReminder = false
         }
-        draftDates = Self.reconcile(
-            draftDates,
-            selected: index,
-            rounds: roundCount,
-            defaultDate: Date(),
-            createdAt: job.createdAt)
     }
 
-    /// Fills in and clears the "happened" dates (saved, applied, offer) and fills the online assessment date for the selected stage.
-    /// - Saved always has a date (when the application was created).
-    /// - The selected stage gets `defaultDate` if it has none, earlier skipped stages get `createdAt`.
-    /// - Applied and offer dates for stages that haven't been reached are removed. Closed has no date.
-    /// Scheduled dates (online assessment and interviews) are never changed here.
-    private static func reconcile(
-        _ dates: [StageKey: Date],
-        selected: Int,
-        rounds: Int,
-        defaultDate: Date,
-        createdAt: Date
-    ) -> [StageKey: Date] {
-        var result = dates
-        let offer = 3 + rounds
-        let closed = 4 + rounds
-
-        if result[.saved] == nil {
-            result[.saved] = createdAt
-        }
-        if selected >= 1 && result[.applied] == nil {
-            result[.applied] = selected == 1 ? defaultDate : createdAt
-        }
-        // online assessment works like saved/applied: reaching it, or skipping past it, gives it a date
-        if selected >= 2 && selected < closed && result[.onlineAssessment] == nil {
-            result[.onlineAssessment] = selected == 2 ? defaultDate : createdAt
-        }
-        if selected == offer && result[.offer] == nil {
-            result[.offer] = defaultDate
-        }
-
-        if selected < 1 { result[.applied] = nil }
-        if selected < offer { result[.offer] = nil }
-
-        return result
-    }
-
-    /// Sets a date. If it is earlier than the saved date, the saved date moves back with it.
-    private func setDate(_ key: StageKey, _ date: Date) {
-        draftDates[key] = date
-        if key != .saved, let saved = draftDates[.saved], date < saved {
-            draftDates[.saved] = date
-        }
+    private func select(_ index: Int) {
+        draft.select(index)
+        syncReminderToggle()
     }
 
     private func addRound() {
-        roundCount += 1
-        select(lastInterviewIndex)
+        draft.addRound()
+        syncReminderToggle()
     }
 
-    /// Removes the last interview round from the draft (only allowed while there are 2+).
     private func removeLastRound() {
-        guard roundCount > 1 else { return }
-        let removedIndex = lastInterviewIndex
-        draftDates[.interview(roundCount)] = nil
-        roundCount -= 1
-
-        var newSelection = selectedStep
-        if selectedStep == removedIndex {
-            newSelection = removedIndex - 1
-        } else if selectedStep > removedIndex {
-            newSelection -= 1
+        if draft.removeLastRound() {
+            syncReminderToggle()
         }
-        select(newSelection)
     }
 
     private func save() {
-        if selectedStep == closedIndex && job.status != .closed {
+        if draft.selectedStep == draft.closedIndex && job.status != .closed {
             showCloseConfirmation = true
         } else {
             commit()
@@ -199,10 +77,10 @@ struct UpdateStageModal: View {
     }
 
     private func commit() {
-        vm.setStage(jobID: job.id, stepIndex: selectedStep, rounds: roundCount, dates: draftDates)
+        vm.setStage(jobID: job.id, stepIndex: draft.selectedStep, rounds: draft.roundCount, dates: draft.dates)
 
         // the reminder uses the stage's date and time, and follows it if the date changes later
-        if let key = reminderKey {
+        if let key = draft.reminderKey {
             if addReminder {
                 vm.setStageReminder(jobID: job.id, key: key)
             } else {
@@ -229,39 +107,25 @@ struct UpdateStageModal: View {
             })
     }
 
-    @ViewBuilder
     private func datePicker(for key: StageKey) -> some View {
-        // dates for things that already happened can't be in the future
-        let range = Date.distantPast...(key.isScheduled ? Date.distantFuture : Date())
-
-        VStack(spacing: 8) {
-            DatePicker(
-                "",
-                selection: Binding(
-                    get: { draftDates[key] ?? Date() },
-                    set: { setDate(key, $0) }),
-                in: range,
-                displayedComponents: key.isScheduled ? [.date, .hourAndMinute] : [.date])
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-
+        DatePickerPopover(
+            selection: Binding(
+                get: { draft.dates[key] ?? Date() },
+                set: { draft.setDate(key, $0) }),
+            // dates for things that already happened can't be in the future
+            range: Date.distantPast...(key.isScheduled ? Date.distantFuture : Date()),
+            includesTime: key.isScheduled,
             // online assessment and interview dates are optional
-            if key.isScheduled {
-                Button("Remove date", role: .destructive) {
-                    draftDates[key] = nil
-                    editingKey = nil
-                }
-            }
-        }
-        .padding()
-        .frame(width: 340)
-        .presentationCompactAdaptation(.popover)
+            onRemove: key.isScheduled ? {
+                draft.dates[key] = nil
+                editingKey = nil
+            } : nil)
     }
 
-    /// The tappable date (or "Add date") shown on the right of a row.
+    // The tappable date (or "Add date") shown on the right of a row.
     @ViewBuilder
     private func dateButton(for key: StageKey, subtitle: String?) -> some View {
-        if let date = draftDates[key] {
+        if let date = draft.dates[key] {
             Button {
                 editingKey = key
             } label: {
@@ -277,7 +141,7 @@ struct UpdateStageModal: View {
             }
         } else if key.isScheduled {
             Button {
-                setDate(key, Date())
+                draft.setDate(key, Date())
                 editingKey = key
             } label: {
                 Text("Add date")
@@ -299,8 +163,8 @@ struct UpdateStageModal: View {
     // MARK: - Rows
     @ViewBuilder
     private func stageRow(index: Int, title: String, subtitle: String? = nil, showsRemove: Bool = false) -> some View {
-        let isSelected = selectedStep == index
-        let completed = isCompleted(index)
+        let isSelected = draft.selectedStep == index
+        let completed = draft.isCompleted(index)
 
         HStack(spacing: 12) {
             ZStack {
@@ -311,6 +175,7 @@ struct UpdateStageModal: View {
                     Circle().fill(.quinary)
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.lookoutAccent)
                 } else {
                     Circle().strokeBorder(.tertiary, lineWidth: 1.5)
                 }
@@ -325,7 +190,7 @@ struct UpdateStageModal: View {
 
             Spacer()
 
-            if let key = stageKey(for: index), key != .closed {
+            if let key = draft.stageKey(for: index), key != .closed {
                 dateButton(for: key, subtitle: subtitle)
                     .layoutPriority(1)
             } else if let subtitle {
@@ -355,15 +220,15 @@ struct UpdateStageModal: View {
     }
 
     private var stageRows: some View {
-        let steps = vm.timelineSteps(rounds: roundCount)
+        let steps = vm.timelineSteps(rounds: draft.roundCount)
 
         return VStack(spacing: 0) {
             // Saved ... last interview
-            ForEach(0...lastInterviewIndex, id: \.self) { index in
+            ForEach(0...draft.lastInterviewIndex, id: \.self) { index in
                 stageRow(
                     index: index,
                     title: steps[index].title,
-                    showsRemove: roundCount > 1 && index == lastInterviewIndex)
+                    showsRemove: draft.roundCount > 1 && index == draft.lastInterviewIndex)
                 Divider()
             }
 
@@ -373,7 +238,7 @@ struct UpdateStageModal: View {
                     .font(.system(size: 12, weight: .semibold))
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(.quinary))
-                Text("Add Interview \(roundCount + 1)")
+                Text("Add Interview \(draft.roundCount + 1)")
                     .font(.title3)
                     .fontWeight(.semibold)
                 Spacer()
@@ -386,9 +251,9 @@ struct UpdateStageModal: View {
             }
             Divider()
 
-            stageRow(index: offerIndex, title: "Offer")
+            stageRow(index: draft.offerIndex, title: "Offer")
             Divider()
-            stageRow(index: closedIndex, title: "Closed", subtitle: "Rejected, withdrew, or not interested")
+            stageRow(index: draft.closedIndex, title: "Closed", subtitle: "Rejected, withdrew, or not interested")
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay {
@@ -416,7 +281,6 @@ struct UpdateStageModal: View {
                 .tint(.primary)
             }
 
-
             VStack(alignment: .leading){
                 Text("\(job.company) • \(job.role)")
                     .foregroundStyle(.secondary)
@@ -437,14 +301,14 @@ struct UpdateStageModal: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Toggle(isOn: Binding(
-                    get: { reminderKey != nil && addReminder },
+                    get: { draft.reminderKey != nil && addReminder },
                     set: { addReminder = $0 })) {
                     Text("Add a reminder for this stage")
                 }
                 .tint(Color.lookoutAccent)
-                .disabled(reminderKey == nil)
+                .disabled(draft.reminderKey == nil)
 
-                if let reminderCaption {
+                if let reminderCaption = draft.reminderCaption {
                     Text(reminderCaption)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -453,11 +317,9 @@ struct UpdateStageModal: View {
 
             Spacer()
 
-
             CButton(text: "Save", buttonType: .black, fullWidth: true) {
                 save()
             }
-
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding()

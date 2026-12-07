@@ -9,7 +9,7 @@ struct TimeLine: View {
     var vm = ViewModel.shared
 
     @State private var graduationDate = Date()
-    @State private var offerDate = Date()
+    @State private var offerDate = ViewModel.shared.offerGoalDate
     
     @State private var isStarting = false
     @State private var isAlready = false
@@ -73,6 +73,7 @@ struct TimeLine: View {
             .padding()
             Spacer()
             CButton(text: "Continue", buttonType: .black, fullWidth: true, cornerRadius: 8){
+                vm.offerGoalDate = offerDate
                 vm.push(.notifications)
             }
                 .padding()

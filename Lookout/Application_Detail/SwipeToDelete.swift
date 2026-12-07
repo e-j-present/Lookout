@@ -2,11 +2,10 @@
 //  SwipeToDelete.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
 //
 import SwiftUI
 
-/// Wraps a row so swiping it to the left reveals a red Delete button.
+// Wraps a row so swiping it to the left reveals a red Delete button.
 struct SwipeToDelete<Content: View>: View {
     let onDelete: () -> Void
     @ViewBuilder let content: Content

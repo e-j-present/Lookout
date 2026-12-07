@@ -5,6 +5,8 @@
 import SwiftUI
 
 struct DashboardEmpty: View {
+    let vm = ViewModel.shared
+
     var body: some View {
         
         VStack(spacing: 24){
@@ -15,7 +17,7 @@ struct DashboardEmpty: View {
                     .fontWeight(.semibold)
                 
                 Spacer()
-                Chip(text: "11 wks to offer goal", chipType: .white)
+                Chip(text: vm.offerGoalChipText, chipType: .white)
             }
             .padding(.horizontal)
             

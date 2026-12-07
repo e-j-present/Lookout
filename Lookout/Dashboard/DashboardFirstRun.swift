@@ -26,7 +26,7 @@ struct DashboardFirstRun: View {
     }
     var savedCount = ViewModel.shared.jobs.filter{$0.status == .saved}.count
     var appliedCount = ViewModel.shared.jobs.filter{$0.status == .applied}.count
-    var onlineAssesmentCount = ViewModel.shared.jobs.filter{$0.status == .onlineAssesment}.count
+    var onlineAssessmentCount = ViewModel.shared.jobs.filter{$0.status == .onlineAssessment}.count
     var interviewingCount = ViewModel.shared.jobs.filter{$0.status == .interviewing}.count
     var offerCount = ViewModel.shared.jobs.filter{$0.status == .offer}.count
     
@@ -41,7 +41,7 @@ struct DashboardFirstRun: View {
                         .id(DASHBOARD_ID)
                     
                     Spacer()
-                    Chip(text: "11 wks to offer goal", chipType: .white)
+                    Chip(text: vm.offerGoalChipText, chipType: .white)
                 }
                 
                 // MARK: - You are all set
@@ -170,7 +170,7 @@ struct DashboardFirstRun: View {
                 // MARK: - Applications
                 VStack(alignment: .leading) {
                     if showApplicationHeading{
-                        ApplicationCardTitle(savedCount: savedCount, appliedCount: appliedCount, onlineAssesmentCount: onlineAssesmentCount, interviewingCount: interviewingCount, offerCount: offerCount)
+                        ApplicationCardTitle(savedCount: savedCount, appliedCount: appliedCount, onlineAssessmentCount: onlineAssessmentCount, interviewingCount: interviewingCount, offerCount: offerCount)
                     } else{
                         FilterCardTitle()
                     }
@@ -249,140 +249,6 @@ struct DashboardFirstRun: View {
                 scrollPosition = ScrollPosition(id: DASHBOARD_ID, anchor: .top)
             }
         }
-    }
-}
-
-// MARK: - Search and Filter Struct
-struct SearchAndFilter: View {
-    
-    @Bindable var vm = ViewModel.shared
-    @Binding var showFilterSheet: Bool
-    
-    var body: some View {
-        HStack{
-            // MARK: Search
-            HStack{
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.tertiary)
-                TextField("Search company, role, or source", text: $vm.searchText)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                
-                if !vm.searchText.isEmpty {
-                    Button{
-                        vm.searchText = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(Color(.tertiaryLabel))
-                    }
-                }
-            }
-            .padding()
-            .frame(maxHeight: .infinity)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(.tertiary, lineWidth: 1)
-            )
-            // MARK: Filter
-            Button{
-                showFilterSheet = true
-            } label: {
-                Image(systemName: "line.3.horizontal.decrease")
-                    .padding()
-                    .foregroundStyle(vm.hasFilters ? Color.white : Color.lookoutAccent)
-                    .frame(maxHeight: .infinity)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(vm.hasFilters ? Color.lookoutAccent : Color.white)
-                            .stroke(vm.hasFilters ? Color.clear : Color(.tertiaryLabel), lineWidth: 1)
-                    )
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-// MARK: - Application Card Title
-struct ApplicationCardTitle: View {
-    
-    let vm = ViewModel.shared
-    
-    @State var savedCount: Int
-    @State var appliedCount: Int
-    @State var onlineAssesmentCount: Int
-    @State var interviewingCount: Int
-    @State var offerCount: Int
-    
-    var body: some View {
-        HStack{
-            Text("Applications")
-                .font(.title2)
-                .fontWeight(.semibold)
-            Text("\(vm.filteredJobs.count)")
-                .foregroundStyle(.secondary)
-        }
-        
-        ScrollView(.horizontal) {
-            HStack{
-                Chip(text: "All   \(vm.jobs.filter { $0.status != .closed }.count)", chipType: .black)
-                Chip(text: "Saved   \(savedCount)", chipType: .white){
-                    vm.filters.insert(.status(.saved))
-                }
-                Chip(text: "Applied   \(appliedCount)", chipType: .white){
-                    vm.filters.insert(.status(.applied))
-                }
-                Chip(text: "Online assesment   \(onlineAssesmentCount)", chipType: .white){
-                    vm.filters.insert(.status(.onlineAssesment))
-                }
-                Chip(text: "Interviewed   \(interviewingCount)", chipType: .white){
-                    vm.filters.insert(.status(.interviewing))
-                }
-                Chip(text: "Offers   \(offerCount)", chipType: .white){
-                    vm.filters.insert(.status(.offer))
-                }
-            }
-        }
-    }
-}
-
-// MARK: Filter Card Title
-struct FilterCardTitle: View {
-    
-    @Bindable var vm = ViewModel.shared
-    
-    var body: some View {
-        FlowLayout{
-            ForEach(Array(vm.filters), id: \.self){ filter in
-                
-                Chip(text: filter.label, chipType: .black, trailingImage: Image(systemName: "xmark")){
-                    vm.filters.remove(filter)
-                }
-                    .font(.default)
-            }
-            if vm.showFavorites{
-                Chip(text: "Favorites", chipType: .black, leadingImage: Image(systemName: "star.fill"), trailingImage: Image(systemName: "xmark")) {
-                    vm.showFavorites = false
-                }
-            }
-            if !vm.filters.isEmpty{
-                VStack {
-                    Spacer()
-                    Button{
-                        vm.clearFilters()
-                    } label: {
-                        Text("Clear All")
-                            .font(.headline)
-                            .foregroundStyle(Color.lookoutAccent)
-                    }
-                    Spacer()
-                }
-            }
-        }
-        Text("\(vm.filteredJobs.count) applilcations")
-            .foregroundStyle(.secondary)
-            .fontWeight(.medium)
-            .padding(.top, 8)
-            .padding(.bottom, -6)
     }
 }
 

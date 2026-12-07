@@ -73,5 +73,5 @@ struct DetailsTitleCard: View {
 }
 
 #Preview {
-    DetailsTitleCard(jobRole: "Assoicate Product Manager", company: "Google", source: .linkedin, status: .onlineAssesment, isFavorite: .constant(false))
+    DetailsTitleCard(jobRole: "Associate Product Manager", company: "Google", source: .linkedin, status: .onlineAssessment, isFavorite: .constant(false))
 }
