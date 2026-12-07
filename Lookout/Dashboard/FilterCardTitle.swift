@@ -2,10 +2,8 @@
 //  FilterCardTitle.swift
 //  Lookout
 //
-
 import SwiftUI
 
-// MARK: Filter Card Title
 struct FilterCardTitle: View {
     
     @Bindable var vm = ViewModel.shared

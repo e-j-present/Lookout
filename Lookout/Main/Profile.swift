@@ -13,7 +13,6 @@ struct Profile: View {
     @State private var showingSearchPreferences = false
     @State private var targetRoles = "Product Manager, Data Analyst, UX Researcher"
     @State private var graduationDate = Self.date(year: 2027, month: 5)
-    @State private var offerGoalDate = Self.date(year: 2026, month: 12)
     @State private var searchStage = SearchStage.alreadyApplying
     @State private var defaultReminder = ReminderLeadTime.oneDay
     @State private var activeSheet: ProfileSheet?
@@ -49,7 +48,7 @@ struct Profile: View {
                         SettingsDivider()
                         SettingsRow(
                             title: "Offer goal",
-                            value: monthAndYear(offerGoalDate)
+                            value: monthAndYear(vm.offerGoalDate)
                         ) {
                             showingSearchPreferences = true
                         }
@@ -129,12 +128,12 @@ struct Profile: View {
             SearchPreferences(
                 targetRoles: targetRoles,
                 graduationDate: graduationDate,
-                offerGoalDate: offerGoalDate,
+                offerGoalDate: vm.offerGoalDate,
                 searchStage: searchStage
             ) { roles, graduation, offerGoal, stage in
                 targetRoles = roles.joined(separator: ", ")
                 graduationDate = graduation
-                offerGoalDate = offerGoal
+                vm.offerGoalDate = offerGoal
                 searchStage = stage
             }
         }
@@ -219,7 +218,7 @@ struct Profile: View {
         case .offerGoal:
             DateSettingSheet(
                 title: "Offer goal",
-                date: $offerGoalDate,
+                date: $vm.offerGoalDate,
                 onDone: dismissSheet
             )
         case .searchStage:

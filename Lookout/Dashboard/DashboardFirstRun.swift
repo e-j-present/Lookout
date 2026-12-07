@@ -41,7 +41,7 @@ struct DashboardFirstRun: View {
                         .id(DASHBOARD_ID)
                     
                     Spacer()
-                    Chip(text: "11 wks to offer goal", chipType: .white)
+                    Chip(text: vm.offerGoalChipText, chipType: .white)
                 }
                 
                 // MARK: - You are all set

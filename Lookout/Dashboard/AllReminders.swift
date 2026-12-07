@@ -4,12 +4,12 @@
 //
 import SwiftUI
 
-/// Every reminder across all applications, soonest first (including overdue ones).
-/// Tap a reminder to open its application, swipe it to the left to delete it.
+// Every reminder across all applications, soonest first (including overdue ones).
+// Tap a reminder to open its application, swipe it to the left to delete it.
 struct AllReminders: View {
     @Bindable var vm = ViewModel.shared
     @Environment(\.dismiss) private var dismiss
-    /// the reminder waiting for the user to confirm its deletion
+    // the reminder waiting for the user to confirm its deletion
     @State private var reminderToDelete: Reminder? = nil
 
     var body: some View {
@@ -41,12 +41,10 @@ struct AllReminders: View {
                                 reminderToDelete = reminder
                             } content: {
                                 // tapping a reminder opens its job's application details
-                                // (a tap gesture instead of a Button so swiping the row doesn't also count as a tap)
                                 ReminderCard(reminder: reminder)
                                     .padding(.horizontal)
                                     .contentShape(Rectangle())
                                     .onTapGesture {
-                                        // replaces this screen, so back from the details goes to the dashboard
                                         vm.replaceTop(with: .applicationDetail(id: reminder.jobID))
                                     }
                                     .accessibilityAddTraits(.isButton)

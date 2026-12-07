@@ -2,7 +2,6 @@
 //  ApplicationCardTitle.swift
 //  Lookout
 //
-
 import SwiftUI
 
 // MARK: - Application Card Title

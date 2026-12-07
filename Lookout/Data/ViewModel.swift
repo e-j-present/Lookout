@@ -38,6 +38,9 @@ final class ViewModel {
     // text typed into the dashboard search bar; matched against role, company and source
     var searchText: String = ""
 
+    // the date the user wants an offer by. Set in onboarding and changed in Profile. See ViewModel+OfferGoal.swift
+    var offerGoalDate: Date = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date()
+
     var uploadedMaterials: [Material] = [
         Material(title: "My_Resume.pdf", type: .resume, date: Calendar.current.date(byAdding: .day, value: -5, to: Date())!),
         Material(title: "Google_CoverLetter.pdf", type: .coverLetter, date: Calendar.current.date(byAdding: .day, value: -3, to: Date())!),

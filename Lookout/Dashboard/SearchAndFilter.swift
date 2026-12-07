@@ -2,10 +2,8 @@
 //  SearchAndFilter.swift
 //  Lookout
 //
-
 import SwiftUI
 
-// MARK: - Search and Filter Struct
 struct SearchAndFilter: View {
     
     @Bindable var vm = ViewModel.shared

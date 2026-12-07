@@ -11,7 +11,7 @@ struct AddScreen: View {
     
     let vm = ViewModel.shared
     @State var selectedStage: JobStatus = .saved
-    /// application deadline. nil until the user picks one
+    // application deadline. nil until the user picks one
     @State var deadline: Date? = nil
     @State private var isOn = false
     private let hasError: Bool
