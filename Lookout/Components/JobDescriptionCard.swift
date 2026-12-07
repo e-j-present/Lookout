@@ -4,6 +4,7 @@
 //
 import SwiftUI
 
+// shows the job description on the dashboard. Can collapse / expand the text field 
 struct JobDescriptionCard: View {
     let description: String
 

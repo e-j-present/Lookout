@@ -28,6 +28,7 @@ struct Notifications: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             Spacer()
+            // Continue to the first application step after the notification choice
             CButton(text: "Turn on notifications", buttonType: .black, fullWidth: true, cornerRadius: 8){
                 vm.push(.firstApplication)
             }

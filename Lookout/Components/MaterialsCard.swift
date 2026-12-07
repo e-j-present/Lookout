@@ -3,6 +3,8 @@
 //  Lookout
 //
 import SwiftUI
+
+// Job materials that you add to the app such as resume
 struct MaterialsCard: View {
     
     /// the materials attached to the job

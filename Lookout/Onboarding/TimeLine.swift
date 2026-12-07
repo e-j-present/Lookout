@@ -35,6 +35,7 @@ struct TimeLine: View {
                 .padding(.horizontal)
             DateDropdown(date: $offerDate, title: "I want an offer by")
                 .padding(.horizontal)
+            // Keep the onboarding choices mutually exclusive
             VStack(spacing: 20) {
                 OptionSelect(
                     title: "Haven't applied anywhere yet",
