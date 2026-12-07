@@ -2,15 +2,14 @@
 //  ViewModel+Applications.swift
 //  Lookout
 //
-
 import Foundation
 
 // Editing an existing application.
 extension ViewModel {
-    /// Writes the edit application screen's draft to the job. Returns false if the job no longer exists.
-    /// - the source is resolved from the dropdown choice (or the typed "Other" name)
-    /// - an applied date earlier than the saved date moves the saved date back
-    /// - the deadline goes through `updateDeadline`, which also moves (or removes) the deadline reminder
+    // Writes the edit application screen's draft to the job. Returns false if the job no longer exists.
+    // - the source is resolved from the dropdown choice (or the typed "Other" name)
+    // - an applied date earlier than the saved date moves the saved date back
+    // - the deadline goes through updateDeadline, which also moves (or removes) the deadline reminder
     @discardableResult
     func updateApplication(jobID: UUID, draft: ApplicationDraft) -> Bool {
         guard let index = jobs.firstIndex(where: { $0.id == jobID }) else { return false }
@@ -35,8 +34,8 @@ extension ViewModel {
         return true
     }
 
-    /// The source for a dropdown choice, or nil if nothing matches (the job's source is left as is).
-    /// "Other" with no name typed gives `.other(nil)`.
+    // The source for a dropdown choice, or nil if nothing matches (the job's source is left as is).
+    // "Other" with no name typed gives `.other(nil)`.
     private func resolveSource(selection: String?, otherName: String) -> JobSource? {
         guard let selection else { return nil }
 

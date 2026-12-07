@@ -2,13 +2,11 @@
 //  ViewModel+Jobs.swift
 //  Lookout
 //
-
 import Foundation
 
 extension ViewModel {
     // method to create a job
-    /// Pass `remindBeforeDeadline: true` to also create the deadline reminder
-    /// (`defaultDeadlineReminderDays` before the job's deadline). It is skipped if the job has no deadline.
+    // Pass remindBeforeDeadline: true to also create the deadline reminder
     func createJob(job: Job, remindBeforeDeadline: Bool = false){
         var job = job
         if remindBeforeDeadline, let deadline = job.deadline {

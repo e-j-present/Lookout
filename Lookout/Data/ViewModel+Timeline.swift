@@ -2,21 +2,17 @@
 //  ViewModel+Timeline.swift
 //  Lookout
 //
-
 import Foundation
 
 extension ViewModel {
-    // MARK: - Stage Timeline
     // The timeline is: Saved, Applied, Online Assessment, Interview (1...N), Offer.
-    // JobStatus stays the source of truth; the interview rounds are tracked on the Job.
-
-    /// Number of interview steps shown for the job (always at least 1, and never fewer than the current round).
+    // Number of interview steps shown for the job (always at least 1, and never fewer than the current round).
     func interviewStepCount(for job: Job) -> Int {
         max(job.totalInterviewRounds, job.interviewRound, 1)
     }
 
-    /// Steps displayed in the stage timeline. With one interview there is no number ("Interview"),
-    /// with two or more each round is numbered ("Interview 1", "Int. 1", ...).
+    // Steps displayed in the stage timeline. With one interview there is no number ("Interview"),
+    // with two or more each round is numbered ("Interview 1", "Int. 1", ...).
     func timelineSteps(for job: Job) -> [TimelineStep] {
         var steps = timelineSteps(rounds: interviewStepCount(for: job))
 
@@ -27,7 +23,7 @@ extension ViewModel {
         return steps
     }
 
-    /// Same as `timelineSteps(for:)` but for an explicit number of interview rounds (used by the update stage draft).
+    // Same as timelineSteps(for) but for an explicit number of interview rounds (used by the update stage draft).
     func timelineSteps(rounds: Int) -> [TimelineStep] {
         let rounds = max(rounds, 1)
 
@@ -49,8 +45,8 @@ extension ViewModel {
         return steps
     }
 
-    /// The soonest scheduled event (online assessment or interview) that hasn't passed yet, or nil if there isn't one.
-    /// Closed jobs have no next event.
+    // The soonest scheduled event (online assessment or interview) that hasn't passed yet, or nil if there isn't one.
+    // Closed jobs have no next event.
     func nextEvent(for job: Job) -> (title: String, date: Date)? {
         guard job.status != .closed else { return nil }
         let rounds = interviewStepCount(for: job)
@@ -87,7 +83,7 @@ extension ViewModel {
         }
     }
 
-    /// Index into `timelineSteps(for:)` of the job's current stage.
+    // Index into timelineSteps(for) of the job's current stage.
     func currentStepIndex(for job: Job) -> Int {
         let rounds = interviewStepCount(for: job)
         switch job.status {
@@ -104,10 +100,10 @@ extension ViewModel {
         }
     }
 
-    /// Moves the job to the timeline step at `stepIndex` (an index into `timelineSteps`).
-    /// An index one past the last step (Offer) closes the job.
-    /// Pass `rounds` to also set how many interview rounds the job has (defaults to the job's current count).
-    /// Pass `dates` to replace the job's stage dates (dates for interview rounds that no longer exist are dropped).
+    // Moves the job to the timeline step at stepIndex
+    // An index one past the last step (Offer) closes the job.
+    // Pass rounds to also set how many interview rounds the job has
+    // Pass dates to replace the job's stage dates
     func setStage(jobID: UUID, stepIndex: Int, rounds: Int? = nil, dates: [StageKey: Date]? = nil) {
         guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
         let rounds = max(rounds ?? interviewStepCount(for: jobs[i]), 1)
@@ -147,7 +143,7 @@ extension ViewModel {
         syncStageReminders(at: i)
     }
 
-    /// Adds another interview round and moves the job to it.
+    // Adds another interview round and moves the job to it.
     func addInterviewRound(jobID: UUID) {
         guard let i = jobs.firstIndex(where: { $0.id == jobID }) else { return }
         let newTotal = interviewStepCount(for: jobs[i]) + 1

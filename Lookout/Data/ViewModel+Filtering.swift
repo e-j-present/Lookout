@@ -2,7 +2,6 @@
 //  ViewModel+Filtering.swift
 //  Lookout
 //
-
 import Foundation
 
 // Search text, status/source filters and favorites: which jobs show on the dashboard.
@@ -58,16 +57,13 @@ extension ViewModel {
         if job.status == .closed && !filters.contains(.status(.closed)) {
             return false
         }
-
         if showFavorites{
             if filters.isEmpty && job.isFavorite{
                 return true
             }
-           
         } else if filters.isEmpty{
             return true
         }
-        
         
         if filters.contains(where: { $0.type == "status"}) && filters.contains(where: {$0.type == "source"}){
             if filters.contains(.status(job.status)) && matchesSourceFilter(job: job){
@@ -98,11 +94,8 @@ extension ViewModel {
                 } else {
                     return true
                 }
-                
             }
         }
-        
-        
         return false
     }
 }

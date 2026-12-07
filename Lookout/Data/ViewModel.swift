@@ -2,11 +2,9 @@
 //  ViewModel.swift
 //  Lookout
 //
-
 import Foundation
 import Observation
 
-// MARK: - View Model
 // App-wide state. Stored properties live here; the behavior is split by responsibility into the
 // ViewModel+*.swift extensions (Account, Filtering, Jobs, Reminders, Timeline, Navigation, DemoData).
 @Observable
@@ -41,6 +39,7 @@ final class ViewModel {
     // the date the user wants an offer by. Set in onboarding and changed in Profile. See ViewModel+OfferGoal.swift
     var offerGoalDate: Date = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date()
 
+    // list of uploaded matieral the user can access throughout the app. Prestored with some values because the simulator does not come with additional pdfs
     var uploadedMaterials: [Material] = [
         Material(title: "My_Resume.pdf", type: .resume, date: Calendar.current.date(byAdding: .day, value: -5, to: Date())!),
         Material(title: "Google_CoverLetter.pdf", type: .coverLetter, date: Calendar.current.date(byAdding: .day, value: -3, to: Date())!),
