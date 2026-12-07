@@ -2,7 +2,6 @@
 //  MaterialsModal.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
 //
 import SwiftUI
 import UniformTypeIdentifiers
@@ -10,7 +9,7 @@ import UniformTypeIdentifiers
 struct MaterialsModal: View {
     @Environment(\.dismiss) private var dismiss
 
-    /// the materials attached to the job (at most one resume and one cover letter)
+    // the materials attached to the job (at most one resume and one cover letter)
     @Binding var materials: [Material]
 
     let vm = ViewModel.shared
@@ -19,7 +18,7 @@ struct MaterialsModal: View {
     @State private var selectedResumeID: UUID?
     @State private var selectedCoverLetterID: UUID?
 
-    /// which "Upload new ..." button opened the file picker
+    // which "Upload new ..." button opened the file picker
     @State private var uploadType: MaterialType = .resume
     @State private var showFileImporter = false
 
@@ -30,9 +29,8 @@ struct MaterialsModal: View {
         _selectedResumeID = State(initialValue: attached.first(where: { $0.type == .resume })?.id)
         _selectedCoverLetterID = State(initialValue: attached.first(where: { $0.type == .coverLetter })?.id)
     }
-
     // MARK: - Helpers
-    /// every uploaded file of the given type
+    // every uploaded file of the given type
     private func options(for type: MaterialType) -> [Material] {
         vm.uploadedMaterials.filter { $0.type == type }
     }
@@ -41,7 +39,7 @@ struct MaterialsModal: View {
         type == .resume ? $selectedResumeID : $selectedCoverLetterID
     }
 
-    /// Adds the picked file to the uploaded materials and selects it.
+    // Adds the picked file to the uploaded materials and selects it.
     private func handleImport(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else { return }
 
@@ -50,7 +48,7 @@ struct MaterialsModal: View {
         selection(for: uploadType).wrappedValue = material.id
     }
 
-    /// Removes the file from the uploaded materials so it no longer shows up for any job.
+    // Removes the file from the uploaded materials so it no longer shows up for any job.
     private func delete(_ material: Material) {
         vm.uploadedMaterials.removeAll { $0.id == material.id }
         
@@ -65,81 +63,18 @@ struct MaterialsModal: View {
         dismiss()
     }
 
-    // MARK: - Rows
-    @ViewBuilder
-    private func materialRow(_ material: Material, selection: Binding<UUID?>) -> some View {
-        let isSelected = selection.wrappedValue == material.id
-
-        HStack(spacing: 12) {
-            ZStack {
-                if isSelected {
-                    Circle().fill(Color.lookoutAccent)
-                    Circle().fill(.background).frame(width: 8, height: 8)
-                } else {
-                    Circle().strokeBorder(.tertiary, lineWidth: 1.5)
-                }
-            }
-            .frame(width: 28, height: 28)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(material.title)
-                    .fontWeight(.semibold)
-                    .lineLimit(1)
-
-                Text("Uploaded \(material.uploadedDate)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            // tapping the selected file again clears the selection
-            selection.wrappedValue = isSelected ? nil : material.id
-        }
-    }
-
-    /// A titled box listing the uploaded files of one type, plus an upload row.
-    @ViewBuilder
-    private func materialSection(title: String, type: MaterialType, uploadText: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-
-            VStack(spacing: 0) {
-                ForEach(options(for: type)) { material in
-                    SwipeToDelete {
-                        withAnimation {
-                            delete(material)
-                        }
-                    } content: {
-                        materialRow(material, selection: selection(for: type))
-                    }
-                    Divider()
-                }
-
-                Button {
-                    uploadType = type
-                    showFileImporter = true
-                } label: {
-                    Text(uploadText)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal)
-                        .padding(.vertical, 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(.gray.opacity(0.3), lineWidth: 1)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    // MARK: - Sections
+    private func section(title: String, type: MaterialType, uploadText: String) -> some View {
+        MaterialSection(
+            title: title,
+            materials: options(for: type),
+            selection: selection(for: type),
+            uploadText: uploadText,
+            onDelete: { delete($0) },
+            onUpload: {
+                uploadType = type
+                showFileImporter = true
+            })
     }
 
     var body: some View {
@@ -168,8 +103,8 @@ struct MaterialsModal: View {
             // only the lists scroll, so the title and Save stay on screen
             ScrollView {
                 VStack(spacing: 20) {
-                    materialSection(title: "Resume", type: .resume, uploadText: "Upload new resume")
-                    materialSection(title: "Cover letter", type: .coverLetter, uploadText: "Upload new cover letter")
+                    section(title: "Resume", type: .resume, uploadText: "Upload new resume")
+                    section(title: "Cover letter", type: .coverLetter, uploadText: "Upload new cover letter")
                 }
             }
             .scrollIndicators(.hidden)
@@ -189,8 +124,6 @@ struct MaterialsModal: View {
         }
     }
 }
-
-
 
 #Preview{
     MaterialsModal(materials: .constant([.init(title: "Resume", type: .resume, date: Date())]))

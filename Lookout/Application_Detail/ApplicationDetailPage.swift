@@ -2,27 +2,24 @@
 //  ApplicationDetailPage.swift
 //  Lookout
 //
-//
-
 import SwiftUI
-
 struct ApplicationDetailPage: View {
-    
     let id: UUID
     
     @Bindable var vm = ViewModel.shared
     
+    // bools to show sheets when editing properties of job
     @State var showNewNoteModel = false
     @State var showStageOptions = false
     @State var showMateralsModal = false
     @State var showReminderModal = false
-    /// the reminder being edited. nil when the edit sheet is closed
+    
+    // the reminder being edited. nil when the edit sheet is closed
     @State var editingReminder: Reminder? = nil
-    /// the reminder waiting for the user to confirm its deletion
+    // the reminder waiting for the user to confirm its deletion
     @State var reminderToDelete: Reminder? = nil
     
     @Environment(\.dismiss) private var dismiss
-
 
     init(id: UUID) {
         self.id = id
@@ -33,31 +30,18 @@ struct ApplicationDetailPage: View {
         if let index = vm.jobs.firstIndex(where: { $0.id == id }) {
             content(job: $vm.jobs[index])
         } else {
-//            Text("Application not found")
-            let job = Job(role: "My Role", company: "Google", source: .handshake, status: .interviewing, stageDates: [.applied: Date()])
-            content(job: Binding(
-                get: {
-                    return job
-                }, set: { j, _ in
-                    
-                }
-            ))
+            Text("Application not found")
         }
     }
-
-    /// `jobBinding` points at the job inside `vm.jobs`. To edit a property, write e.g. `jobBinding.wrappedValue.status = .applied`
-    /// or pass `jobBinding.status` to a control that takes a Binding.
+    // jobBinding points at the job inside vm.jobs.
+    // displays the job
     @ViewBuilder
     private func content(job jobBinding: Binding<Job>) -> some View {
         let job = jobBinding.wrappedValue
         ScrollView {
-            
-            
             VStack{
-                
                 // MARK: - Title
                 DetailSection {
-                    
                     DetailsTitleCard(
                         jobRole: job.role,
                         company: job.company,
@@ -106,7 +90,6 @@ struct ApplicationDetailPage: View {
                         }
                     }
                 }
-                
                 // MARK: - Reminders
                 DetailSection {
                     // every reminder for this job, including ones that are long overdue
@@ -141,14 +124,12 @@ struct ApplicationDetailPage: View {
                 DetailSection {
                     JobDescriptionCard(description: job.description)
                 }
-                
                 // MARK: - Materials
                 DetailSection {
                     MaterialsCard(materials: job.materials){
                         showMateralsModal = true
                     }
                 }
-                
                 // MARK: - Notes
                 DetailSection {
                     NotesCard(notes: job.notes) {
@@ -207,6 +188,10 @@ struct ApplicationDetailPage: View {
                 ReminderModal(jobID: id)
                     .presentationDetents([.large])
             }
+            .sheet(item: $editingReminder) { reminder in
+                ReminderModal(jobID: id, reminder: reminder)
+                    .presentationDetents([.large])
+            }
             .alert(
                 "Delete this reminder?",
                 isPresented: Binding(
@@ -227,12 +212,7 @@ struct ApplicationDetailPage: View {
             } message: {
                 Text("This can't be undone.")
             }
-            .sheet(item: $editingReminder) { reminder in
-                ReminderModal(jobID: id, reminder: reminder)
-                    .presentationDetents([.large])
-            }
         }
-        
     }
 }
 

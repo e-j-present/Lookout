@@ -2,15 +2,13 @@
 //  NewNoteModal.swift
 //  Lookout
 //
-//  Created by Ethan Present on 12/2/26.
-//
-
 import SwiftUI
 
 struct NewNoteModal: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var notes: [NoteItem]
-    /// Number of interviews the job currently has. The round dropdown offers 1 through this number plus one.
+    
+    // Number of interviews the job currently has. The round dropdown offers 1 through this number plus one.
     let interviewRounds: Int
     
     @State var selectedType: NoteType = .recruiter
@@ -23,7 +21,7 @@ struct NewNoteModal: View {
         _selectedRound = State(initialValue: "Interview \(min(max(currentRound, 1), interviewRounds + 1))")
     }
     
-    /// "Interview 1" ... "Interview N+1", where N is how many interviews the job has
+    // "Interview 1" ... "Interview N+1
     private var roundOptions: [String] {
         (1...(interviewRounds + 1)).map { "Interview \($0)" }
     }
@@ -47,8 +45,6 @@ struct NewNoteModal: View {
                 .tint(.primary)
             }
             
-            
-            
             //type
             VStack(alignment: .leading){
                 Text("Type")
@@ -61,7 +57,6 @@ struct NewNoteModal: View {
                     }
                 }
             }
-            
             // round drop down
             if selectedType == .interviewRound{
                 VStack(alignment: .leading){
@@ -102,8 +97,6 @@ struct NewNoteModal: View {
                     notes: noteText))
                 dismiss()
             }
-            
-            
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding()
